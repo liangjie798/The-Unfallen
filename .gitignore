@@ -1,0 +1,8 @@
+# 开发文档（不部署，避免剧透与解密答案泄露）
+storyboard.md
+解密题库答案.md
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log
