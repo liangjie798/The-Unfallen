@@ -608,7 +608,10 @@
     dahuoji: { name: '打火机', type: 'mat', img: 'assets/items/dahuoji.jpg', desc: '合成材料' },
     gushu: { name: '古书', type: 'key', img: 'assets/items/gushu.jpg', desc: '真相碎片，可影响好结局' },
     zhiliao: { name: '治疗药剂', type: 'heal', val: 60, img: 'assets/items/zhiliao.jpg', desc: '恢复 60 HP' },
-    ranshao: { name: '燃烧瓶', type: 'damage', val: 40, img: 'assets/items/ranshao.jpg', desc: '战斗中造成 40 点伤害' }
+    ranshao: { name: '燃烧瓶', type: 'damage', val: 40, img: 'assets/items/ranshao.jpg', desc: '战斗中造成 40 点伤害' },
+    jingxinfu: { name: '静心符', type: 'calm', val: 15, img: 'assets/items/jingxinfu.png', desc: '平复心神，黑化值 -15' },
+    ningshenxiang: { name: '凝神香', type: 'calm', val: 30, img: 'assets/items/ningshenxiang.png', desc: '安神定魂，黑化值 -30' },
+    huxinyu: { name: '护心玉', type: 'calm', val: 50, img: 'assets/items/huxinyu.png', desc: '温润镇邪，黑化值 -50' }
   };
 
   var RECIPES = [
@@ -621,7 +624,10 @@
     { item: 'bengdai', price: 10 },
     { item: 'dahuoji', price: 10 },
     { item: 'zhiliao', price: 40 },
-    { item: 'ranshao', price: 45 }
+    { item: 'ranshao', price: 45 },
+    { item: 'jingxinfu', price: 30 },
+    { item: 'ningshenxiang', price: 60 },
+    { item: 'huxinyu', price: 100 }
   ];
 
   // ---------- 数据：隐藏技能 / 装备 / 野怪 ----------
@@ -643,7 +649,7 @@
   var EQUIP_ARMORS = ['a_leather', 'a_jacket', 'a_mirror'];
 
   var ASSIST_THRESHOLD = 50;                 // 好感度达到该值，同伴可协助作战
-  var GIFT_VALUES = { heal: 12, mat: 8, damage: 15, key: 0 };
+  var GIFT_VALUES = { heal: 12, mat: 8, damage: 15, calm: 10, key: 0 };
 
   var WILD_MOBS = ['critter', 'imp'];
   var WILD_LOCS = { playground: 1, gym: 1, folk: 1, lake: 1, saige: 1, belltower: 1, drumtower: 1 };
@@ -766,42 +772,27 @@
     gate: [
       { id: 'pz_gate', kind: 'calc', difficulty: '简单', title: '校门 · 校灯谜题',
         question: '校门石柱两侧各挂着一排灯笼：左边 3 盏，右边比左边多 4 盏，而正上方横匾挂的灯数是两侧总数的 2 倍。请问横匾上一共挂了多少盏灯？',
-        answer: '20', timeLimit: 30, hint: '（3 + 7）× 2 = ?', reward: { type: 'heal', val: 15 }, penalty: { type: 'hp', val: 5 } },
-      { id: 'pz_gate2', kind: 'calc', difficulty: '较难', title: '校门 · 石阶谜题',
-        question: '校门台阶分 5 级。你进出三趟，每趟都跨过全部 5 级，其中一趟只跨到第 3 级就折返。请问你一共踩了多少次台阶（重复踩也算）？',
-        answer: '13', timeLimit: 22, hint: '5 + 5 + 3 = ?', reward: { type: 'item', item: 'bengdai', qty: 1 }, penalty: { type: 'hp', val: 6 } }
+        answer: '20', timeLimit: 30, hint: '（3 + 7）× 2 = ?', reward: { type: 'heal', val: 15 }, penalty: { type: 'hp', val: 5 } }
     ],
     playground: [
       { id: 'pz_playground', kind: 'calc', difficulty: '中等', title: '操场 · 跑道里程',
         question: '操场一圈 400 米。你先跑了 2 圈，又冲刺了 250 米，接着又慢跑了 1 圈。请问一共跑了多少米？',
-        answer: '1450', timeLimit: 25, hint: '400×2 + 250 + 400 = ?', reward: { type: 'heal', val: 15 }, penalty: { type: 'hp', val: 6 } },
-      { id: 'pz_playground2', kind: 'calc', difficulty: '较难', title: '操场 · 计时板谜题',
-        question: '计时板显示：你百米用时 12 秒。若把速度提升到原来的 1.5 倍，跑完 150 米需要多少秒？',
-        answer: '12', timeLimit: 22, hint: '150 ÷ (100÷12 × 1.5) = ?', reward: { type: 'heal', val: 20 }, penalty: { type: 'hp', val: 6 } }
+        answer: '1450', timeLimit: 25, hint: '400×2 + 250 + 400 = ?', reward: { type: 'heal', val: 15 }, penalty: { type: 'hp', val: 6 } }
     ],
     cafeteria: [
       { id: 'pz_cafeteria', kind: 'calc', difficulty: '中等', title: '食堂 · 算式之谜',
         question: '打饭窗口原有 24 份盒饭，先被领走 9 份，又补上 6 份，最后被领走 13 份。请问还剩几份盒饭？',
-        answer: '8', timeLimit: 20, hint: '24 − 9 + 6 − 13 = ?', reward: { type: 'item', item: 'zhitongyao', qty: 1 }, penalty: { type: 'hp', val: 6 } },
-      { id: 'pz_cafeteria2', kind: 'findkey', difficulty: '较难', title: '食堂 · 失物招领之谜',
-        question: '后厨的失物招领箱里，混进了一件本不该出现在食堂的物件。把它找出来（只有 2 次机会）。',
-        target: 'gushu', maxTries: 2, options: ['bengdai', 'dahuoji', 'zhitongyao', 'gushu', 'zhiliao', 'ranshao'], reward: { type: 'heal', val: 20 }, penalty: { type: 'hp', val: 7 } }
+        answer: '8', timeLimit: 20, hint: '24 − 9 + 6 − 13 = ?', reward: { type: 'item', item: 'zhitongyao', qty: 1 }, penalty: { type: 'hp', val: 6 } }
     ],
     gym: [
       { id: 'pz_gym', kind: 'findkey', difficulty: '中等', title: '体育馆 · 更衣室之谜',
         question: '更衣室储物柜被翻得乱七八糟，其中混入了一件本不该属于这里的「关键道具」。把它找出来。',
-        target: 'dahuoji', options: ['bengdai', 'liejiu', 'dahuoji', 'zhitongyao', 'zhiliao'], reward: { type: 'item', item: 'bengdai', qty: 1 }, penalty: { type: 'hp', val: 6 } },
-      { id: 'pz_gym2', kind: 'calc', difficulty: '较难', title: '体育馆 · 看台座位之谜',
-        question: '看台每排 18 个座位，共 12 排，但其中 4 排各缺 3 个座位。请问看台一共还能坐多少人？',
-        answer: '204', timeLimit: 22, hint: '18×12 − 4×3 = ?', reward: { type: 'item', item: 'zhitongyao', qty: 1 }, penalty: { type: 'hp', val: 7 } }
+        target: 'dahuoji', options: ['bengdai', 'liejiu', 'dahuoji', 'zhitongyao', 'zhiliao'], reward: { type: 'item', item: 'bengdai', qty: 1 }, penalty: { type: 'hp', val: 6 } }
     ],
     dorm: [
       { id: 'pz_dorm', kind: 'findkey', difficulty: '困难', title: '宿舍 · 关键道具',
         question: '满桌散乱的杂物里，只有一件是揭开试炼真相的「关键道具」。在 6 件物品中把它找出来（只有 3 次机会）。',
-        target: 'gushu', maxTries: 3, options: ['bengdai', 'liejiu', 'gushu', 'zhitongyao', 'dahuoji', 'zhiliao'], reward: { type: 'heal', val: 20 }, penalty: { type: 'hp', val: 8 } },
-      { id: 'pz_dorm2', kind: 'calc', difficulty: '较难', title: '宿舍 · 门牌号之谜',
-        question: '一层从 231 到 235 共 5 间宿舍，每间住 4 人，但 233 空置、235 只住了 2 人。请问这一层一共住了多少人？',
-        answer: '14', timeLimit: 22, hint: '4×3 + 2 = ?', reward: { type: 'heal', val: 20 }, penalty: { type: 'hp', val: 7 } }
+        target: 'gushu', maxTries: 3, options: ['bengdai', 'liejiu', 'gushu', 'zhitongyao', 'dahuoji', 'zhiliao'], reward: { type: 'heal', val: 20 }, penalty: { type: 'hp', val: 8 } }
     ],
     library: [
       { id: 'pz_library', kind: 'finddiff', difficulty: '困难', title: '图书馆 · 找不同（上下对照）',
@@ -811,10 +802,7 @@
           { base: 'gushu', diffs: ['dahuoji'], size: 4, timeLimit: 20 },
           { base: 'liejiu', diffs: ['gushu', 'zhitongyao'], size: 9, timeLimit: 28 },
           { base: 'bengdai', diffs: ['dahuoji', 'gushu', 'zhiliao', 'zhitongyao'], size: 12, timeLimit: 35 }
-        ], reward: { type: 'item', item: 'zhiliao', qty: 1 }, penalty: { type: 'hp', val: 12 } },
-      { id: 'pz_library2', kind: 'findkey', difficulty: '困难', title: '图书馆 · 借阅台藏物',
-        question: '借阅台抽屉里散落着杂物，其中一件本不该待在书堆里。在 6 件物品中把它找出来（只有 3 次机会）。',
-        target: 'zhiliao', maxTries: 3, options: ['gushu', 'bengdai', 'liejiu', 'dahuoji', 'zhitongyao', 'zhiliao'], reward: { type: 'item', item: 'bengdai', qty: 1 }, penalty: { type: 'hp', val: 8 } }
+        ], reward: { type: 'item', item: 'zhiliao', qty: 1 }, penalty: { type: 'hp', val: 12 } }
     ],
     lake: [
       { id: 'pz_lake', kind: 'ritual', difficulty: '困难', title: '鱼化湖 · 水中捞月',
@@ -826,19 +814,7 @@
           { clue: '镜引月出，一条石阶浮出水面，通向湖心。石阶湿滑，年久苔滑。「抛洒纸钱，以慰故人。」',
             options: ['纸钱', '香', '铜镜'], item: '纸钱',
             positions: ['台阶第一级', '湖心', '石碑顶', '桥洞'], target: '湖心' }
-        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } },
-      { id: 'pz_lake2', kind: 'finddiff', difficulty: '困难', title: '鱼化湖 · 倒影找不同',
-        question: '水面上下是两个世界：上头是岸，下头是影。请你逐轮找出水中倒影与岸上原物所有不同的格子。',
-        timeLimit: 18,
-        rounds: [
-          { base: 'gushu', diffs: ['zhiliao'], size: 4, timeLimit: 20 },
-          { base: 'zhitongyao', diffs: ['gushu', 'liejiu'], size: 9, timeLimit: 28 },
-          { base: 'zhiliao', diffs: ['gushu', 'dahuoji', 'liejiu', 'zhitongyao'], size: 12, timeLimit: 35 }
-        ], reward: { type: 'item', item: 'bengdai', qty: 1 }, penalty: { type: 'hp', val: 12 } },
-      { id: 'pz_lake3', kind: 'mirror', difficulty: '困难', title: '鱼化湖 · 水镜倒读',
-        question: '湖面倒影里，五枚符纹依次浮起：镜、碑、柳、钱、月。水里的世界与岸上处处相映，却处处相反——请按「水面真实顺序」，把符纹依次点回岸上。',
-        symbols: ['月', '镜', '钱', '柳', '碑'], order: ['镜', '碑', '柳', '钱', '月'],
-        reward: { type: 'item', item: 'dahuoji', qty: 1 }, penalty: { type: 'hp', val: 12 } }
+        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } }
     ],
     folk: [
       { id: 'pz_folk', kind: 'ritual', difficulty: '困难', title: '纸扎铺 · 冥婚镇纸',
@@ -850,17 +826,7 @@
           { clue: '纸人垂首安静下来，那口香炉却自燃起一星碧火。「新娘子未过门，先上三炷香。」',
             options: ['香', '酒壶', '铜镜'], item: '香',
             positions: ['铜镜背面', '纸人掌心', '香炉', '轿帘'], target: '香炉' }
-        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } },
-      { id: 'pz_folk2', kind: 'ritual', difficulty: '困难', title: '纸扎铺 · 断线开盒',
-        question: '香未点起，纸轿却缓缓抬离地面朝你逼近。纸人们齐齐转头，眼珠是两粒骰子，滚出「四点」，死死盯着你。',
-        steps: [
-          { clue: '「骰子显了面门之相，须用剪刀铰断轿前那根系着阳气的红线。」',
-            options: ['香', '铜钱', '剪刀'], item: '剪刀',
-            positions: ['轿前红线', '纸人头颅', '香炉灰', '门楣符纸'], target: '轿前红线' },
-          { clue: '红线一断，纸轿散了架。轿底滚出一只贴满符纸的黑漆盒，锁眼是一枚铜钱的凹印。',
-            options: ['铜钱', '红烛', '酒壶'], item: '铜钱',
-            positions: ['铜钱印锁眼', '盒顶符纸', '盒底裂缝', '纸人袖口'], target: '铜钱印锁眼' }
-        ], reward: { type: 'item', item: 'zhiliao', qty: 1 }, penalty: { type: 'hp', val: 10 } }
+        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } }
     ],
     saige: [
       { id: 'pz_saige', kind: 'ritual', difficulty: '困难', title: '赛格商场 · 市廛异闻 · 镜中煞',
@@ -872,17 +838,7 @@
           { clue: '镜既蒙布，煞不得出。然中庭忽落雨，水波不兴，其间似有缢影倒悬。「悬梁之煞，须剪其影。」',
             options: ['剪刀', '香', '铜钱'], item: '剪刀',
             positions: ['吊灯', '水景石', '扶梯扶手', '消防栓'], target: '吊灯' }
-        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } },
-      { id: 'pz_saige2', kind: 'ritual', difficulty: '困难', title: '赛格商场 · 市廛异闻 · 无主绣鞋',
-        question: '中庭深处，一家未售的古风布庄亮着惨白灯。货架上一双红绣鞋鞋尖正对来路，无风自动。',
-        steps: [
-          { clue: '「鞋以怨为线，针脚藏煞。须以何物挑其线，置于何处以断其煞？」',
-            options: ['剪刀', '香', '铜钱'], item: '剪刀',
-            positions: ['鞋尖', '鞋底', '鞋帮', '鞋垫'], target: '鞋尖' },
-          { clue: '线断，鞋中掉出一缕青发，缓缓缠上你的手腕。「发为念，火能焚之，切不可沾水。」',
-            options: ['火折', '烈酒', '铜镜'], item: '火折',
-            positions: ['火盆', '香炉', '水景', '鞋柜'], target: '火盆' }
-        ], reward: { type: 'item', item: 'zhiliao', qty: 1 }, penalty: { type: 'hp', val: 10 } }
+        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } }
     ],
     belltower: [
       { id: 'pz_belltower', kind: 'ritual', difficulty: '困难', title: '西安钟楼 · 钟楼记 · 子夜撞钟',
@@ -894,17 +850,7 @@
           { clue: '钟磬既静，梁上坠下一卷《谯楼报时帖》：「谯有十二辰位，正对宫商。点烛寻位，灯明处即真。」',
             options: ['红烛', '木槌', '香'], item: '红烛',
             positions: ['午位', '子位', '卯位', '酉位'], target: '午位' }
-        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } },
-      { id: 'pz_belltower2', kind: 'ritual', difficulty: '困难', title: '西安钟楼 · 钟楼记 · 回音谷',
-        question: '第二口小钟藏在楼后暗室。敲之，声自四面八方折返，忽男忽女，细辨皆是你自己的嗓音。',
-        steps: [
-          { clue: '「钟声回环，实为镜壁藏人。欲辨真声，当以何物投壁听响？」',
-            options: ['铜钱', '符纸', '铜镜'], item: '铜钱',
-            positions: ['北壁', '东壁', '西壁', '南壁'], target: '北壁' },
-          { clue: '铜钱落地，其声清越如磬，唯北壁应声有异。壁中现一凹槽，恰合一枚古钱。',
-            options: ['铜钱', '香', '红绸'], item: '铜钱',
-            positions: ['凹槽', '壁缝', '门槛', '梁上'], target: '凹槽' }
-        ], reward: { type: 'item', item: 'bengdai', qty: 1 }, penalty: { type: 'hp', val: 10 } }
+        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } }
     ],
     drumtower: [
       { id: 'pz_drumtower', kind: 'ritual', difficulty: '困难', title: '西安鼓楼 · 鼓谱残卷 · 午夜鼓谱',
@@ -916,17 +862,7 @@
           { clue: '鼓声既止，鼓腹中滚出一卷《鼓谱残页》：「五色之鼓，各主一方；先击其震，再击其离。」',
             options: ['鼓签', '木槌', '响鞭'], item: '鼓签',
             positions: ['震位鼓', '离位鼓', '坎位鼓', '兑位鼓'], target: '震位鼓' }
-        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } },
-      { id: 'pz_drumtower2', kind: 'ritual', difficulty: '困难', title: '西安鼓楼 · 鼓谱残卷 · 点将鼓',
-        question: '鼓楼第三层停着十来面蒙尘战鼓。其中一面鼓上，血指印拼成两个字：「救……我……」',
-        steps: [
-          { clue: '「血书非墨，字自鼓出。欲知其意，须以何物拭其面？」',
-            options: ['素帛', '清水', '香灰'], item: '素帛',
-            positions: ['血字之上', '鼓身', '鼓钉', '鼓环'], target: '血字之上' },
-          { clue: '帛拭血字，字竟消失，鼓面浮出一张人脸。那脸张口道：「取香火之供，奉于鼓前，方放尔去。」',
-            options: ['香烛', '纸马', '供果'], item: '香烛',
-            positions: ['鼓前供案', '西窗', '门后', '梁柱'], target: '鼓前供案' }
-        ], reward: { type: 'item', item: 'zhitongyao', qty: 1 }, penalty: { type: 'hp', val: 10 } }
+        ], reward: { type: 'heal', val: 30 }, penalty: { type: 'hp', val: 10 } }
     ]
   };
 
@@ -1116,6 +1052,139 @@
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
   }
 
+  // ---------- 进度存档（自动存档） ----------
+  var PROGRESS_KEY = 'waishi_progress_v1';
+  // 这些步骤类型在「渲染时」就会改动数值（获得道具/经验等）。
+  // 若存档时当前步骤已被渲染过（rendered = true），读档时要跳过它，避免重复生效。
+  var EFFECT_STEPS = { pickup: 1, heal: 1, exp: 1, dark: 1, calm: 1, bond: 1, contact: 1, hurt: 1, theft: 1, equipDrop: 1, scare: 1 };
+
+  function hasProgress() {
+    try { return !!localStorage.getItem(PROGRESS_KEY); } catch (e) { return false; }
+  }
+  function loadProgress() {
+    try {
+      var raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      if (!p || p.v !== 1 || !p.charId || !p.s || !p.s.queue) return null;
+      return p;
+    } catch (e) { return null; }
+  }
+  function clearProgress() {
+    try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {}
+  }
+
+  // rendered：存档时「当前步骤」是否已经渲染过（其数值效果是否已生效）
+  function saveProgress(rendered) {
+    if (!state.char) return;
+    if (state.battle && !state.battle.over) return; // 战斗进行中不存档，战后自动补存
+    try {
+      var s = JSON.parse(JSON.stringify(state, function (k, v) {
+        if (k === 'char' || k === 'itemSelected' || k === 'battle' || k === 'giftTarget') return undefined;
+        return v;
+      }));
+      var p = {
+        v: 1, t: Date.now(), rendered: !!rendered, charId: state.char.id,
+        bg: $('game-bg').getAttribute('src') || '',
+        locName: $('loc-label').textContent || '',
+        s: s
+      };
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+    } catch (e) {}
+    syncContinueButton();
+  }
+
+  function progressDesc(p) {
+    if (!p) return '';
+    var c = charById(p.charId);
+    var s = p.s;
+    return (c ? c.name : '未知角色') + ' · 第 ' + (s.day || 1) + ' 天 ' + (PERIODS[s.period || 0] || '') + ' · Lv.' + (s.level || 1);
+  }
+
+  function syncContinueButton() {
+    var btn = $('btn-continue');
+    if (!btn) return;
+    var p = loadProgress();
+    var start = $('btn-start');
+    if (p) {
+      btn.style.display = '';
+      btn.textContent = '继续游戏 · ' + progressDesc(p);
+      if (start) start.className = 'btn ghost';
+    } else {
+      btn.style.display = 'none';
+      if (start) start.className = 'btn primary';
+    }
+  }
+
+  function hideAllOverlays() {
+    ['overlay-bag', 'overlay-shop', 'overlay-status', 'overlay-outside', 'overlay-ending', 'overlay-gallery', 'overlay-scare', 'overlay-confirm'].forEach(function (id) {
+      var el = $(id);
+      if (el) el.classList.remove('show');
+    });
+  }
+
+  // 通用确认弹窗（替代 window.confirm，避免在 iframe/移动端 WebView 中被沙箱禁用）
+  var confirmCb = null;
+  function confirmDialog(msg, onOk) {
+    confirmCb = onOk;
+    $('confirm-msg').textContent = msg;
+    $('overlay-confirm').classList.add('show');
+  }
+  function closeConfirm(result) {
+    $('overlay-confirm').classList.remove('show');
+    var cb = confirmCb; confirmCb = null;
+    if (result && cb) cb();
+  }
+
+  function goTitle() {
+    hideAllOverlays();
+    clearPuzzleTimer();
+    showScreen('screen-title');
+    playBgm('title');
+    syncContinueButton();
+  }
+
+  function resumeGame() {
+    var p = loadProgress();
+    if (!p) { toast('暂无可用存档'); syncContinueButton(); return; }
+    var c = charById(p.charId);
+    if (!c) { clearProgress(); toast('存档已失效'); syncContinueButton(); return; }
+    playSound('start');
+    var s = p.s;
+    for (var k in s) state[k] = s[k];
+    state.char = c;
+    state.itemSelected = null;
+    state.battle = null;
+    state.giftTarget = null;
+    puzzleTries = 0; puzzleRound = 0; puzzleTimeLeft = 0;
+    clearPuzzleTimer();
+    hideAllOverlays();
+    showScreen('screen-game');
+    playBgm('explore');
+    $('game-bg').src = p.bg || 'assets/bg/night_campus.jpg';
+    $('loc-label').textContent = p.locName || '校园';
+    syncTopbar();
+    syncTime();
+    // 存档时当前步骤已渲染过：跳过数值类步骤，防止重复获得道具/经验
+    if (p.rendered) {
+      var cur = state.queue && state.queue[state.stepIdx];
+      if (cur && EFFECT_STEPS[cur.type]) state.stepIdx++;
+    }
+    if (!state.queue || state.stepIdx >= state.queue.length) {
+      if (p.rendered) {
+        // 该地点流程已在存档前走完，直接回到地图
+        $('dialog').style.display = 'none';
+        openMap(false);
+      } else {
+        renderStep(); // 交给正常流程收尾（会推进地点完成）
+      }
+    } else {
+      $('dialog').style.display = 'flex';
+      renderStep();
+    }
+    toast('已读取自动存档：' + c.name + ' · ' + timeLabel());
+  }
+
   // ---------- 状态 ----------
   var state = {
     char: null, hp: 100, maxHp: 100, atk: 16, def: 8, spd: 8, skill: null,
@@ -1215,6 +1284,15 @@
   }
 
   function startGame(c) {
+    if (hasProgress()) {
+      var old = loadProgress();
+      confirmDialog('检测到未完成的存档（' + progressDesc(old) + '）。\n开始新游戏会覆盖该存档，确定吗？', function () { doStartGame(c); });
+      return;
+    }
+    doStartGame(c);
+  }
+
+  function doStartGame(c) {
     playSound('start');
     state.char = c;
     state.maxHp = 90 + c.stats[1] * 8;
@@ -1272,6 +1350,7 @@
     state.queue = buildPrologue();
     state.stepIdx = 0;
     $('dialog').style.display = 'flex';
+    saveProgress(false);
     renderStep();
   }
 
@@ -1305,6 +1384,58 @@
       S('旁白', null, '赛格商场的镜、钟楼的钟、鼓楼的鼓，藏着同一桩旧案的三个碎片；医院、派出所、消防局留下的记录，则指向同一群「失联的人」。'),
       S('旁白', null, '而它们最终，都连回鱼化湖底那汪黑水，连回你此刻站着的地方。')
     ];
+  }
+
+  // 各地点前置剧情：进入地点后先播放，看完这段才能进入解密环节
+  function buildPrelude(locId) {
+    var c = state.char;
+    var map = {
+      gate: [
+        S('旁白', null, '你走向校门。铁栅栏在夜色里泛着冷光，像一道困住所有人的獠牙。'),
+        S(c.name, c.portrait, '这里就是结界的入口……想出去，先得弄清这门上到底藏着什么。')
+      ],
+      playground: [
+        S('旁白', null, '操场空旷得吓人。白天的呐喊声仿佛还悬在半空，此刻却只剩风声。'),
+        S(c.name, c.portrait, '先搜一圈。也许能找到同伴，或者……什么不该有的东西。')
+      ],
+      cafeteria: [
+        S('旁白', null, '食堂的门半掩着，餐台的灯还亮着，却没有一个人影。'),
+        S(c.name, c.portrait, '饭还温着。人，却像被什么一下子抹掉了。')
+      ],
+      gym: [
+        S('旁白', null, '体育馆的大门「吱呀」一声，为你让开一条缝。看台上，似乎有双眼睛。'),
+        S(c.name, c.portrait, '来者不善。但规则摆在那儿——总得有个了断。')
+      ],
+      dorm: [
+        S('旁白', null, '宿舍楼道安静得过分。231 的门虚掩着，透出一线昏黄的光。'),
+        S(c.name, c.portrait, '旧笔记本、旧照片……这里或许藏着试炼的真相。')
+      ],
+      library: [
+        S('旁白', null, '图书馆的灯一盏接一盏亮起，像在为你引路，又像在引你入瓮。'),
+        S(c.name, c.portrait, '有人在等我。这声音，让我既熟悉，又心头发冷。')
+      ],
+      lake: [
+        S('旁白', null, '鱼化湖的水面黑得像一面镜子，倒映着另一个你，和另一片天。'),
+        S(c.name, c.portrait, '十年前的溺亡者……那汪黑水，怕不是从那时候就盯上人了。')
+      ],
+      folk: [
+        S('旁白', null, '纸扎铺隐在巷尾，朱红的纸轿和惨白的纸人，全都在门后静静地等着。'),
+        S(c.name, c.portrait, '喜堂、冥婚……这里的东西，件件都透着不祥。')
+      ],
+      saige: [
+        S('旁白', null, '闭店后的赛格商场死寂无声，只有扶梯还在自顾自地转。'),
+        S(c.name, c.portrait, '镜子里……是不是有东西，跟着我一起动了？')
+      ],
+      belltower: [
+        S('旁白', null, '钟楼四檐挑向夜空，檐下的铜铃无风自动，叮叮地响。'),
+        S(c.name, c.portrait, '这钟声，不该在这个时辰响起。')
+      ],
+      drumtower: [
+        S('旁白', null, '鼓楼深处，一面面蒙尘战鼓沉默地立着，鼓皮上似有暗红的纹路。'),
+        S(c.name, c.portrait, '有人在敲鼓。一下，一下，敲得人心口发紧。')
+      ]
+    };
+    return map[locId] || [];
   }
 
   function buildSteps(locId) {
@@ -1695,6 +1826,9 @@
         queue.push(S('罗婷', portrait('luoting'), '想出去？很简单。向我证明，你从头到尾，都还配得上「人」这个字。'));
         queue.push({ type: 'battle', enemy: 'sovereign' });
       }
+      // 前置剧情：先看完剧情，才能进入解密
+      var prelude = buildPrelude(locId);
+      for (var pl = 0; pl < prelude.length; pl++) queue.push(prelude[pl]);
       var pzs = PUZZLES[locId] || [];
       for (var pi = 0; pi < pzs.length; pi++) {
         var pz = pzs[pi];
@@ -1724,6 +1858,7 @@
     state.queue = queue;
     $('overlay-status').classList.remove('show');
     $('dialog').style.display = 'flex';
+    saveProgress(false);
     renderStep();
   }
 
@@ -2389,6 +2524,7 @@
   function advanceStep() {
     playSound('step');
     state.stepIdx++;
+    saveProgress(false); // 在渲染下一步之前存档，读档时该步骤尚未生效，可安全重放
     renderStep();
   }
 
@@ -2400,6 +2536,7 @@
     if (locId === 'saige' || locId === 'belltower' || locId === 'drumtower') {
       if (!state.learned[locId]) { state.learned[locId] = true; learnSkill(locId); playSound('unlock'); }
     }
+    saveProgress(true); // 地点完成检查点（当前步骤已渲染、流程已走完）
     if (locId === 'gate') {
       enterLocation('dorm');
     } else if (isOutsideLoc(locId)) {
@@ -2684,6 +2821,7 @@
     state.equip[e.slot] = id;
     toast('已装备「' + e.name + '」');
     renderStatus();
+    saveProgress(true);
   }
 
   function unequipItem(slot) {
@@ -2693,6 +2831,7 @@
     state.equip[slot] = null;
     toast('已卸下「' + e.name + '」');
     renderStatus();
+    saveProgress(true);
   }
 
   function equipSkillFromPool(idx) {
@@ -2704,6 +2843,7 @@
     if (old) state.skillPool.push(old);
     toast('已将「' + sk.name + '」装备到第二技能槽');
     renderStatus();
+    saveProgress(true);
   }
 
   function renderContactsView() {
@@ -2738,7 +2878,7 @@
       var it = ITEMS[id];
       var row = document.createElement('div');
       row.className = 'bag-item';
-      var usable = (it.type === 'heal');
+      var usable = (it.type === 'heal' || it.type === 'calm');
       var giftVal = GIFT_VALUES[it.type] || 0;
       var giftable = gifting && giftVal > 0;
       row.innerHTML =
@@ -2786,13 +2926,22 @@
 
   function useItemOutOfBattle(itemId) {
     var it = ITEMS[itemId];
-    if (it.type !== 'heal') return;
-    playSound('heal');
-    state.hp = Math.min(state.maxHp, state.hp + it.val);
-    consumeItem(itemId, 1);
-    syncTopbar();
-    toast('使用了「' + it.name + '」，HP +' + it.val);
+    if (it.type !== 'heal' && it.type !== 'calm') return;
+    if (it.type === 'heal') {
+      playSound('heal');
+      state.hp = Math.min(state.maxHp, state.hp + it.val);
+      consumeItem(itemId, 1);
+      syncTopbar();
+      toast('使用了「' + it.name + '」，HP +' + it.val);
+    } else if (it.type === 'calm') {
+      playSound('heal');
+      state.dark = Math.max(0, state.dark - it.val);
+      consumeItem(itemId, 1);
+      syncTopbar();
+      toast('使用了「' + it.name + '」，黑化值 -' + it.val);
+    }
     renderBag();
+    saveProgress(true);
   }
 
   function doCraft(outId) {
@@ -2804,6 +2953,7 @@
     playSound('craft');
     toast('合成成功：' + ITEMS[outId].name + ' ×1');
     renderBag();
+    saveProgress(true);
     // 若正处于合成教学，合成即推进剧情
     var cur = state.queue[state.stepIdx];
     if (cur && cur.type === 'craftGate') {
@@ -2855,6 +3005,7 @@
     toast('购买成功：' + ITEMS[itemId].name + ' ×1');
     syncTopbar();
     renderShopList();
+    saveProgress(true);
   }
 
   // ---------- 兼职打工（超市 · 对账赚钱）----------
@@ -2888,6 +3039,7 @@
           syncTopbar();
           renderShopList();
           renderJob();
+          saveProgress(true);
         } else {
           playSound('fail');
           toast('算错了，再核一遍。');
@@ -2934,12 +3086,14 @@
     enemy.hp = Math.round(enemy.hp * (1 + (save.cycles - 1) * 0.25));
     enemy.maxHp = enemy.hp;
     enemy.atk = Math.round(enemy.atk * (1 + (save.cycles - 1) * 0.15));
+    var escapable = true, escapeChance = wild ? 0.7 : 0.4;
+    if (isDarkWave || enemyId === 'sovereign') { escapable = false; escapeChance = 0; }
     state.battle = {
       player: { hp: state.hp, maxHp: state.maxHp, atk: effectiveAtk(), def: effectiveDef() },
       enemy: { name: enemy.name, hp: enemy.hp, maxHp: enemy.maxHp, atk: enemy.atk, def: enemy.def, skill: enemy.skill },
       buffAtk: 0, buffTurns: 0, enemyAtkDebuff: 0, dodgeNext: false, enemyStunned: false,
       enemyUsedSkill: false, over: false, wild: wild, expReward: expReward,
-      isDarkWave: !!isDarkWave, assistUsed: false
+      isDarkWave: !!isDarkWave, assistUsed: false, escapable: escapable, escapeChance: escapeChance
     };
     state.gymWon = false;
     showScreen('screen-battle');
@@ -3001,6 +3155,10 @@
       var helper = bestAssistant();
       if (helper && !state.battle.assistUsed) {
         addBattleBtn(box, '求助 · ' + helper.name, function () { assistantStrike(); });
+      }
+      if (state.battle.escapable) {
+        var escBtn = addBattleBtn(box, '逃脱', tryEscape);
+        escBtn.className = 'btn danger';
       }
     } else if (mode === 'items') {
       var its = battleItems();
@@ -3171,6 +3329,31 @@
     renderBattleActions('main');
   }
 
+  function tryEscape() {
+    var b = state.battle;
+    if (b.over) return;
+    if (!b.escapable) { log('这场战斗无法逃脱！', 'hit'); return; }
+    playSound('click');
+    if (Math.random() < b.escapeChance) {
+      b.over = true;
+      state.hp = b.player.hp;
+      syncTopbar();
+      log('你瞅准空隙，成功逃离了战场！', 'good');
+      setTimeout(function () {
+        showScreen('screen-game');
+        playBgm('explore');
+        $('dialog').style.display = 'none';
+        state.queue = [];
+        state.stepIdx = 0;
+        openMap(false);
+        saveProgress(true);
+      }, 700);
+    } else {
+      log('你试图逃脱，却被拦住了！', 'hit');
+      afterPlayerAction();
+    }
+  }
+
   function finishBattle(win) {
     var b = state.battle;
     b.over = true;
@@ -3216,6 +3399,7 @@
 
   function showEnding(good, title, text, defeat) {
     playBgm('ending');
+    clearProgress(); // 本局已结束，进度存档不再可用
     var tag = $('ending-tag');
     tag.textContent = defeat ? '试炼失败' : (good ? '唯一好结局' : '坏结局');
     tag.className = good ? 'tag-good' : 'tag-bad';
@@ -3398,6 +3582,7 @@
     renderStatus();
     setProfileView('contacts');
     openProfile('contacts', true);
+    saveProgress(true);
   }
 
   function callContact(id) {
@@ -3425,6 +3610,7 @@
     }
     renderStatus();
     renderContactsView();
+    saveProgress(true);
   }
 
   // ---------- 事件绑定 ----------
@@ -3450,14 +3636,17 @@
       syncTime();
       toast('你原地等待，时间缓缓流逝……');
       updateMapHint();
+      saveProgress(true);
     });
-    $('btn-restart').addEventListener('click', function () {
-      $('overlay-ending').classList.remove('show');
-      $('overlay-bag').classList.remove('show');
-      $('overlay-gallery').classList.remove('show');
-      showScreen('screen-title');
-      playBgm('title');
+    $('btn-continue').addEventListener('click', resumeGame);
+    $('btn-confirm-ok').addEventListener('click', function () { closeConfirm(true); });
+    $('btn-confirm-cancel').addEventListener('click', function () { closeConfirm(false); });
+    $('btn-save-quit').addEventListener('click', function () {
+      saveProgress(true);
+      toast('进度已保存');
+      goTitle();
     });
+    $('btn-restart').addEventListener('click', goTitle);
     $('btn-gallery').addEventListener('click', openGallery);
     $('btn-gallery-end').addEventListener('click', function () {
       $('overlay-ending').classList.remove('show');
@@ -3498,6 +3687,7 @@
   loadSoundPrefs();
   bindGlobal();
   syncSoundUI();
+  syncContinueButton();
   syncTopbar();
   syncTime();
 })();
