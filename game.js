@@ -1719,6 +1719,11 @@
       var npc = pool[Math.floor(Math.random() * pool.length)];
       steps.push(S(npc.name, npc.portrait || P(npc.pid), npc.text));
     }
+    // 超市重访：可随时购物（无次数限制）
+    if (locId === 'supermarket') {
+      steps.push(S('旁白', null, '货架上的物资还充裕。你掏出刚攒下的金币，盘算着该补点什么。'));
+      steps.push({ type: 'shop' });
+    }
     var evts = RANDOM_EVENTS[locId] || [];
     if (evts.length && Math.random() < 0.8) {
       var ev = evts[Math.floor(Math.random() * evts.length)];
@@ -2608,15 +2613,28 @@
   function renderMapList() {
     var list = $('map-list');
     list.innerHTML = '';
-    LOCS.forEach(function (loc) {
+    LOCS.forEach(function (loc, i) {
       var card = document.createElement('div');
       var cleared = !!state.cleared[loc.id];
       var unlocked = isUnlocked(loc.id);
       card.className = 'loc-card' + (cleared ? ' done' : '') + (unlocked ? '' : ' locked');
       var badge = cleared ? '可重访' : '';
-      card.innerHTML = '<img src="' + loc.bg + '" alt=""><div class="lc-name">' + loc.name + '</div>' +
+      card.innerHTML = '<div class="lc-name">' + loc.name + '</div>' +
         (badge ? '<div class="lc-badge">' + badge + '</div>' : '') +
         ((loc.note && !cleared) ? '<div class="lc-note">' + loc.note + '</div>' : '');
+      // 地点背景图：懒加载 + 异步解码 + 显式尺寸 + 淡入显示
+      var img = document.createElement('img');
+      img.src = loc.bg;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.width = 320; img.height = 200;
+      // 首屏前 3 张提升优先级，让它们最先出来
+      if (i < 3) img.fetchPriority = 'high';
+      var reveal = function () { img.classList.add('is-loaded'); };
+      img.addEventListener('load', reveal);
+      img.addEventListener('error', reveal);  // 加载失败也展示，避免永久空白
+      card.insertBefore(img, card.firstChild);
       card.addEventListener('click', function () {
         if (!unlocked) { toast('该地点尚未解锁'); return; }
         if (loc.hub) { openOutsideMenu(false); return; }
