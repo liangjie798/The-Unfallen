@@ -607,6 +607,11 @@
     liejiu: { name: '烈酒', type: 'mat', img: 'assets/items/liejiu.jpg', desc: '合成材料（仅一份，二选一）' },
     dahuoji: { name: '打火机', type: 'mat', img: 'assets/items/dahuoji.jpg', desc: '合成材料' },
     gushu: { name: '古书', type: 'key', img: 'assets/items/gushu.jpg', desc: '真相碎片，可影响好结局' },
+    saige_frag: { name: '镜影残卷', type: 'key', img: 'assets/tools/tongjing.jpg', desc: '真相碎片（赛格）：商场是另一面鱼化湖' },
+    bell_frag: { name: '谯楼古钱', type: 'key', img: 'assets/tools/tongqian.jpg', desc: '真相碎片（钟楼）：子夜鸣钟，是为招魂' },
+    drum_frag: { name: '鼓心血书', type: 'key', img: 'assets/tools/zhusha.jpg', desc: '真相碎片（鼓楼）：心死，则鼓自鸣' },
+    folk_frag: { name: '冥婚红笺', type: 'key', img: 'assets/tools/fuzhi.jpg', desc: '真相碎片（纸扎铺）：十七人被摆进喜堂当活供' },
+    final_truth: { name: '最终真相', type: 'key', img: 'assets/items/gushu.jpg', desc: '四块碎片拼合而成的真相，试炼真正的答案' },
     zhiliao: { name: '治疗药剂', type: 'heal', val: 60, img: 'assets/items/zhiliao.jpg', desc: '恢复 60 HP' },
     ranshao: { name: '燃烧瓶', type: 'damage', val: 40, img: 'assets/items/ranshao.jpg', desc: '战斗中造成 40 点伤害' },
     jingxinfu: { name: '静心符', type: 'calm', val: 15, img: 'assets/items/jingxinfu.png', desc: '平复心神，黑化值 -15' },
@@ -653,6 +658,32 @@
 
   var WILD_MOBS = ['critter', 'imp'];
   var WILD_LOCS = { playground: 1, gym: 1, folk: 1, lake: 1, saige: 1, belltower: 1, drumtower: 1 };
+
+  // ---------- 真相碎片：散落在赛格 / 钟楼 / 鼓楼 / 纸扎铺，集齐合成最终真相 ----------
+  var TRUTH_FRAGMENTS = {
+    saige: { item: 'saige_frag', name: '镜影残卷',
+      text: '你忽然意识到，中庭捡到的那半张残卷，正是真相的一块碎片——商场是另一面鱼化湖，把人的执念映成走不出的镜像。你把它贴身收好。' },
+    belltower: { item: 'bell_frag', name: '谯楼古钱',
+      text: '你摩挲着那枚刻纹古钱，它与古书扉页同源，正是真相的一块碎片——子夜鸣钟，是为招魂。你把它贴身收好。' },
+    drumtower: { item: 'drum_frag', name: '鼓心血书',
+      text: '你读着那片暗红的血书——鼓者，心之鸣也；心死，则鼓自鸣。这，正是真相的一块碎片。你把它贴身收好。' },
+    folk: { item: 'folk_frag', name: '冥婚红笺',
+      text: '你攥着那张烧焦的红笺——「把十七个人摆进喜堂当活供」。这，正是真相的一块碎片。你把它贴身收好。' }
+  };
+  var TRUTH_FRAG_IDS = ['saige_frag', 'bell_frag', 'drum_frag', 'folk_frag'];
+  function fragmentCount() {
+    var n = 0;
+    for (var i = 0; i < TRUTH_FRAG_IDS.length; i++) if (state.fragments && state.fragments[TRUTH_FRAG_IDS[i]]) n++;
+    return n;
+  }
+  function truthFragmentSteps(locId) {
+    var f = TRUTH_FRAGMENTS[locId];
+    return [
+      S('旁白', null, f.text),
+      pickupItem(f.item, 1, '获得「' + f.name + '」×1（真相碎片）'),
+      { type: 'truth', loc: locId, item: f.item }
+    ];
+  }
 
   function charByName(name) {
     for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].name === name) return CHARACTERS[i];
@@ -986,7 +1017,8 @@
     feral: { name: '失控者', pid: 'zhouzijian', hp: 125, atk: 28, def: 8, skill: '无序重击' },
     echo: { name: '镜中人', pid: 'liuyijing', hp: 140, atk: 30, def: 9, skill: '幻象重击' },
     wraith: { name: '夜怨', pid: 'mashuang', hp: 155, atk: 32, def: 10, skill: '执念绞杀' },
-    sovereign: { name: '团委书记 · 罗婷', pid: 'luoting', hp: 200, atk: 38, def: 13, skill: '绝对服从' },
+    sovereign: { name: '团委书记 · 罗婷', pid: 'luoting', hp: 480, atk: 55, def: 20, skill: '绝对服从' },
+    sovereign2: { name: '罗婷 · 黑化真身', pid: 'luoting', hp: 720, atk: 74, def: 24, skill: '冥婚血祭' },
     critter: { name: '游荡的野怪', pid: 'zhouzijian', img: 'assets/monsters/monster_critter.jpg', hp: 70, atk: 18, def: 5, skill: '乱抓' },
     imp: { name: '阴影小兽', pid: 'yanbaihui', img: 'assets/monsters/monster_imp.jpg', hp: 85, atk: 20, def: 6, skill: '暗袭' },
     wave: { name: '暴走的觉醒者们', pid: 'luoting', hp: 220, atk: 40, def: 14, skill: '群起围攻' }
@@ -1056,7 +1088,7 @@
   var PROGRESS_KEY = 'waishi_progress_v1';
   // 这些步骤类型在「渲染时」就会改动数值（获得道具/经验等）。
   // 若存档时当前步骤已被渲染过（rendered = true），读档时要跳过它，避免重复生效。
-  var EFFECT_STEPS = { pickup: 1, heal: 1, exp: 1, dark: 1, calm: 1, bond: 1, contact: 1, hurt: 1, theft: 1, equipDrop: 1, scare: 1 };
+  var EFFECT_STEPS = { pickup: 1, heal: 1, exp: 1, dark: 1, calm: 1, bond: 1, contact: 1, hurt: 1, theft: 1, equipDrop: 1, scare: 1, truth: 1 };
 
   function hasProgress() {
     try { return !!localStorage.getItem(PROGRESS_KEY); } catch (e) { return false; }
@@ -1188,7 +1220,7 @@
   // ---------- 状态 ----------
   var state = {
     char: null, hp: 100, maxHp: 100, atk: 16, def: 8, spd: 8, skill: null,
-    dark: 0, inv: {}, flags: {}, hasBook: false, bonds: {},
+    dark: 0, inv: {}, flags: {}, hasBook: false, fragments: {}, hasTruth: false, bonds: {},
     contacts: {}, callLog: {},
     level: 1, exp: 0, cycle: 1,
     day: 1, period: 0, weekday: 0, cleared: {}, curLoc: null,
@@ -1317,6 +1349,8 @@
     state.inv = {};
     state.flags = {};
     state.hasBook = false;
+    state.fragments = {};
+    state.hasTruth = false;
     state.level = 1;
     state.exp = 0;
     state.cycle = save.cycles;
@@ -1829,6 +1863,14 @@
         queue.push(S('罗婷', portrait('luoting'), '我是校团委书记，罗婷。这场「试炼」，是我为你们十七个人准备的一次思想教育。'));
         queue.push(S('罗婷', portrait('luoting'), '你以为规则是「让别人出局」？不。真正的课题，从来只有一个——在绝境里，你到底会变成人，还是怪物。'));
         queue.push(S('罗婷', portrait('luoting'), '想出去？很简单。向我证明，你从头到尾，都还配得上「人」这个字。'));
+        if (state.hasTruth) {
+          queue.push(S('罗婷', portrait('luoting'), '……等等。你身上，怎么会有那股气息？'));
+          queue.push(S('旁白', null, '你缓缓取出那份合成后的「最终真相」。那一瞬间，罗婷脸上的平静第一次裂开了一道缝。'));
+          queue.push(S('罗婷', portrait('luoting'), '原来……你已经拼出了全部的真相。那么，我连最后一块遮羞布，也不必留了。'));
+          queue.push(S('旁白', null, '她的影子在脚底扭曲、膨胀，像有什么东西，正要从那具躯壳里挣出来。'));
+        } else {
+          queue.push(S('罗婷', portrait('luoting'), '（轻笑）可惜，你连真相都还没拼全。散在赛格、钟楼、鼓楼、纸扎铺的那四块碎片，你，找齐了吗？'));
+        }
         queue.push({ type: 'battle', enemy: 'sovereign' });
       }
       // 前置剧情：先看完剧情，才能进入解密
@@ -1851,6 +1893,9 @@
       }
       if (locId === 'folk' && state.cleared['dorm']) {
         queue = queue.concat(buildDormFolkLinkSteps());
+      }
+      if (TRUTH_FRAGMENTS[locId] && !state.fragments[locId]) {
+        queue = queue.concat(truthFragmentSteps(locId));
       }
       if (isOutsideLoc(locId) && !state.outsideIntroShown) {
         state.outsideIntroShown = true;
@@ -1898,6 +1943,7 @@
     else if (s.type === 'ending') { renderEnding(); }
     else if (s.type === 'sleep') { renderSleep(s); }
     else if (s.type === 'equipDrop') { renderEquipDrop(s); }
+    else if (s.type === 'truth') { renderTruth(s); }
   }
 
   function setPortrait(file) {
@@ -2044,6 +2090,26 @@
     setPortrait(null);
     setSpeakerText('旁白', s.text || '你在杂物堆里翻到一件还能用的装备。');
     continueBtn();
+  }
+
+  function renderTruth(s) {
+    playSound('unlock');
+    state.fragments[s.item] = true;
+    state.fragments[s.loc] = true;
+    syncTopbar();
+    var n = fragmentCount();
+    setPortrait(null);
+    if (n >= 4 && !state.hasTruth) {
+      state.hasTruth = true;
+      for (var i = 0; i < TRUTH_FRAG_IDS.length; i++) { if (state.inv[TRUTH_FRAG_IDS[i]]) delete state.inv[TRUTH_FRAG_IDS[i]]; }
+      addItem('final_truth', 1);
+      setSpeakerText('旁白', '四块碎片在掌心同时亮起，彼此吸引、缓缓拼合——赛格的镜像、钟楼的招魂、鼓楼的自鸣、纸扎铺的活供，原来都指向同一件事。完整而冰冷的真相，正在你脑海中成形。');
+      toast('真相碎片集齐！「最终真相」已合成。');
+      continueBtn('合上真相');
+    } else {
+      setSpeakerText('旁白', '你把真相碎片小心收好。已经找到 ' + n + '/4 块，还差 ' + (4 - n) + ' 块。');
+      continueBtn();
+    }
   }
 
   function renderSleep(s) {
@@ -2566,7 +2632,7 @@
     return false;
   }
 
-  var VIEW_MAP = { profile: 'profile-view', map: 'profile-map-view', contacts: 'profile-contacts-view' };
+  var VIEW_MAP = { profile: 'profile-view', map: 'profile-map-view', contacts: 'profile-contacts-view', bonds: 'profile-bonds-view' };
 
   function setProfileView(view) {
     view = view || 'profile';
@@ -2585,6 +2651,7 @@
     renderMapList();
     updateMapHint();
     renderContactsView();
+    renderBondsProfile();
     setProfileView(view);
     $('btn-profile-close').style.display = manual === false ? 'none' : 'inline-block';
     $('overlay-status').classList.add('show');
@@ -2763,7 +2830,8 @@
         '<span>防御 <b>' + effectiveDef() + '</b>' + (armorBonus() ? ' <em class="bonus">+' + armorBonus() + '</em>' : '') + '</span>' +
         '<span>速度 <b>' + state.spd + '</b></span>' +
         '<span class="dark">黑化 <b>' + state.dark + '</b></span>' +
-        '<span>真相碎片 <b>' + (state.hasBook ? '已获得' : '未获得') + '</b></span>' +
+        '<span>真相碎片 <b>' + fragmentCount() + '/4' + (state.hasTruth ? '（已合成）' : '') + '</b></span>' +
+        '<span>古书 <b>' + (state.hasBook ? '已获得' : '未获得') + '</b></span>' +
       '</div>' +
       '<div class="status-section"><h4>属性</h4><div class="attrs">' + attrs + '</div></div>' +
       '<div class="status-section"><h4>技能（两槽）</h4>' +
@@ -3106,21 +3174,25 @@
     enemy.atk = Math.round(enemy.atk * (1 + (save.cycles - 1) * 0.15));
     var escapable = true, escapeChance = wild ? 0.7 : 0.4;
     if (isDarkWave || enemyId === 'sovereign') { escapable = false; escapeChance = 0; }
+    var isSovereign = (enemyId === 'sovereign');
     state.battle = {
       player: { hp: state.hp, maxHp: state.maxHp, atk: effectiveAtk(), def: effectiveDef() },
       enemy: { name: enemy.name, hp: enemy.hp, maxHp: enemy.maxHp, atk: enemy.atk, def: enemy.def, skill: enemy.skill },
       buffAtk: 0, buffTurns: 0, enemyAtkDebuff: 0, dodgeNext: false, enemyStunned: false,
       enemyUsedSkill: false, over: false, wild: wild, expReward: expReward,
-      isDarkWave: !!isDarkWave, assistUsed: false, escapable: escapable, escapeChance: escapeChance
+      isDarkWave: !!isDarkWave, assistUsed: false, escapable: escapable, escapeChance: escapeChance,
+      boss: isSovereign, phase: isSovereign ? 1 : 0, phase2: isSovereign ? ENEMIES.sovereign2 : null, bossTurns: 0
     };
     state.gymWon = false;
     showScreen('screen-battle');
     $('player-img').src = pl.portrait;
     $('player-name').textContent = pl.name;
     $('enemy-img').src = enemy.img || portrait(enemy.id);
+    $('enemy-img').classList.remove('boss-form2');
     $('enemy-name').textContent = enemy.name;
     logClear();
     log('战斗开始！');
+    if (isSovereign) log('团委书记罗婷挡在出口前——她要以「思想教育」之名，裁决你是否还配得上「人」这个字。', 'hit');
     if (isDarkWave) log('黑化值满溢——十七名觉醒者群起而攻，将你团团围住！', 'hit');
     syncBattleUI();
     if (state.spd >= 9) { renderBattleActions('main'); }
@@ -3308,8 +3380,36 @@
     var b = state.battle;
     if (b.buffTurns > 0) { b.buffTurns--; if (b.buffTurns === 0) b.buffAtk = 0; }
     syncBattleUI();
-    if (b.enemy.hp <= 0) { b.enemy.hp = 0; syncBattleUI(); finishBattle(true); return; }
+    if (b.enemy.hp <= 0) {
+      if (b.phase === 1 && b.phase2) { b.enemy.hp = 0; syncBattleUI(); enterBossPhase2(); renderBattleActions('main'); return; }
+      b.enemy.hp = 0; syncBattleUI(); finishBattle(true); return;
+    }
     enemyTurn();
+  }
+
+  function enterBossPhase2() {
+    var b = state.battle;
+    b.phase = 2;
+    var e2 = b.phase2;
+    var hp2 = Math.round(e2.hp * (1 + (save.cycles - 1) * 0.25));
+    b.enemy.name = e2.name;
+    b.enemy.hp = hp2;
+    b.enemy.maxHp = hp2;
+    b.enemy.atk = Math.round(e2.atk * (1 + (save.cycles - 1) * 0.15));
+    b.enemy.def = e2.def;
+    b.enemy.skill = e2.skill;
+    b.enemyUsedSkill = false;
+    b.bossTurns = 0;
+    $('enemy-name').textContent = e2.name;
+    $('enemy-img').src = portrait(e2.pid);
+    $('enemy-img').classList.add('boss-form2');
+    playSound('scare');
+    playBgm('dark');
+    b.player.hp = Math.min(b.player.maxHp, b.player.hp + 30);
+    log('罗婷的身体扭曲、膨胀，化作一团漆黑的阴影——她的真身，终于显露！', 'hit');
+    log('「冥婚血祭」——她要吞噬你的生命，来喂养这场永不落幕的轮回！', 'hit');
+    log('你屏住呼吸稳住心神，HP 恢复了 30 点。', 'good');
+    syncBattleUI();
   }
 
   function enemyTurn() {
@@ -3326,6 +3426,8 @@
     if (b.dodgeNext) {
       b.dodgeNext = false;
       log('你预判了攻击，闪避了！', 'good');
+    } else if (b.boss) {
+      bossAttack();
     } else {
       var useSkill = b.enemy.hp < b.enemy.maxHp * 0.5 && !b.enemyUsedSkill;
       if (useSkill) {
@@ -3345,6 +3447,49 @@
     syncBattleUI();
     if (b.player.hp <= 0) { b.player.hp = 0; syncBattleUI(); finishBattle(false); return; }
     renderBattleActions('main');
+  }
+
+  function bossAttack() {
+    var b = state.battle;
+    var nm = b.enemy.name;
+    b.bossTurns = (b.bossTurns || 0) + 1;
+    var effAtk = Math.max(1, b.enemy.atk - b.enemyAtkDebuff);
+    var d;
+    if (b.phase === 1) {
+      // 第一阶段（人形）：规整进攻；血量低于一半时发动「绝对服从」重压
+      if (b.enemy.hp < b.enemy.maxHp * 0.5 && !b.enemyUsedSkill) {
+        b.enemyUsedSkill = true;
+        d = 40;
+        b.player.hp -= d;
+        playSound('hit', 0.2);
+        log(nm + '发动「' + b.enemy.skill + '」，不容置疑的威压砸下，造成 ' + d + ' 点伤害', 'hit');
+      } else {
+        d = calcDmg(effAtk, b.player.def);
+        b.player.hp -= d;
+        playSound('hit', 0.2);
+        log(nm + '挥出规整而精准的一击，造成 ' + d + ' 点伤害', 'hit');
+      }
+    } else {
+      // 第二阶段（黑化真身）：每三回合「冥婚血祭」吸血，夹杂双连击与黑影暴起
+      if (b.bossTurns % 3 === 0) {
+        d = 34;
+        var heal = 22;
+        b.player.hp -= d;
+        b.enemy.hp = Math.min(b.enemy.maxHp, b.enemy.hp + heal);
+        playSound('dark');
+        log(nm + '发动「' + b.enemy.skill + '」，抽取你的生命造成 ' + d + ' 点伤害，并恢复自身 ' + heal + ' 点 HP！', 'hit');
+      } else if (b.bossTurns % 3 === 2) {
+        d = calcDmg(Math.round(effAtk * 0.75), b.player.def) + calcDmg(Math.round(effAtk * 0.75), b.player.def);
+        b.player.hp -= d;
+        playSound('hit', 0.2);
+        log(nm + '的阴影化作无数只手，接连两次重击，共造成 ' + d + ' 点伤害！', 'hit');
+      } else {
+        d = calcDmg(effAtk, b.player.def);
+        b.player.hp -= d;
+        playSound('hit', 0.2);
+        log(nm + '的黑影暴起，造成 ' + d + ' 点伤害', 'hit');
+      }
+    }
   }
 
   function tryEscape() {
@@ -3382,9 +3527,13 @@
       log('——胜利！——', 'good');
       state.gymWon = true;
       var rwd = b.expReward || 90;
+      if (b.boss) {
+        rwd = 160;
+        log('你击溃了罗婷的黑化真身——试炼的幕后组织者，终于倒下了。', 'gold');
+      }
       log('获得 ' + rwd + ' 点经验', 'gold');
       gainExp(rwd);
-      var coinGain = b.wild ? 12 : 20;
+      var coinGain = b.wild ? 12 : (b.boss ? 50 : 20);
       state.coins = (state.coins || 0) + coinGain;
       log('获得 ' + coinGain + ' 金币', 'gold');
       syncTopbar();
@@ -3407,8 +3556,12 @@
   // ---------- 结局 ----------
   function renderEnding() {
     var c = state.char;
-    var good = state.dark < 30 || (state.hasBook && state.dark < 45);
-    if (good) {
+    var good = state.dark < 30 || (state.hasBook && state.dark < 45) || (state.hasTruth && state.dark < 60);
+    if (state.hasTruth) {
+      // 集齐真相碎片并合成「最终真相」：揭示试炼真正的答案
+      showEnding(true, '真相结局 · 试炼的答案',
+        '你拼出了完整的真相：所谓「幸存者试炼」，不过是同一场冥婚的轮回。团委书记罗婷把十七名觉醒者摆进喜堂当活供，用你们的执念喂养黑化——而黑化，正是她维持结界的力量。你带着这份真相走到了终点，没有变成怪物，也亲手撕碎了这场轮回。校门在你身后，第一次真正地打开了。', false);
+    } else if (good) {
       showEnding(true, '好结局 · ' + c.goodEnding.title, c.goodEnding.text, false);
     } else {
       showEnding(false, '坏结局 · ' + c.badEnding.title, c.badEnding.text, false);
@@ -3419,7 +3572,7 @@
     playBgm('ending');
     clearProgress(); // 本局已结束，进度存档不再可用
     var tag = $('ending-tag');
-    tag.textContent = defeat ? '试炼失败' : (good ? '唯一好结局' : '坏结局');
+    tag.textContent = defeat ? '试炼失败' : (state.hasTruth ? '真相结局' : (good ? '唯一好结局' : '坏结局'));
     tag.className = good ? 'tag-good' : 'tag-bad';
     $('ending-title').textContent = title;
     $('ending-text').textContent = text;
@@ -3427,7 +3580,7 @@
     $('ending-meta').textContent =
       '角色：' + (c ? c.name : '—') +
       ' ｜ 黑化值：' + state.dark +
-      ' ｜ 真相碎片：' + (state.hasBook ? '已获得' : '未获得') +
+      ' ｜ 真相碎片：' + fragmentCount() + '/4' + (state.hasTruth ? '（已合成最终真相）' : '') +
       ' ｜ 周目：' + save.cycles;
     if (c) recordEnding(c.id, defeat ? 'defeat' : (good ? 'good' : 'bad'));
     $('overlay-ending').classList.add('show');
@@ -3487,6 +3640,103 @@
   }
   function closeGallery() {
     $('overlay-gallery').classList.remove('show');
+  }
+
+  // ---------- 个人剧本 · 羁绊图鉴 ----------
+  var bondsChar = null;
+  function pairsFor(charId) {
+    var list = [];
+    var all = window.BOND_PAIRS || [];
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].a === charId || all[i].b === charId) list.push(all[i]);
+    }
+    return list;
+  }
+  function pairKey(a, b) { return [a, b].sort().join('|'); }
+  function bondListHtml(charId) {
+    var c = charById(charId);
+    var pairs = pairsFor(charId);
+    var html = '<div class="bond-list-head">' + (c ? c.name : '') + ' 的个人剧本（' + pairs.length + ' 条）</div>';
+    pairs.forEach(function (p) {
+      var otherId = p.a === charId ? p.b : p.a;
+      var other = charById(otherId);
+      var met = state.met && state.met[otherId];
+      html += '<div class="bond-list-item" data-key="' + pairKey(p.a, p.b) + '">' +
+        '<img src="' + (other ? other.portrait : '') + '" alt="">' +
+        '<div class="bli-info"><b>' + (other ? other.name : '?') + (met ? '<em class="met">已结识</em>' : '') + '</b><span>' + p.title + '</span></div>' +
+        '<em>阅读 ›</em></div>';
+    });
+    return html;
+  }
+  function openBonds(charId) {
+    bondsChar = charId || (state.char && state.char.id) || (CHARACTERS.length ? CHARACTERS[0].id : null);
+    renderBondsBrowse();
+    $('overlay-bonds').classList.add('show');
+  }
+  function closeBonds() { $('overlay-bonds').classList.remove('show'); }
+  function renderBondsBrowse() {
+    $('bonds-title').textContent = '个人剧本 · 羁绊图鉴';
+    var html = '<div class="bonds-grid">';
+    CHARACTERS.forEach(function (c) {
+      html += '<div class="bond-char-card' + (c.id === bondsChar ? ' sel' : '') + '" data-id="' + c.id + '">' +
+        '<img src="' + c.portrait + '" alt=""><span>' + c.name + '</span></div>';
+    });
+    html += '</div><div class="bond-list" id="bond-list">' + bondListHtml(bondsChar) + '</div>';
+    $('bonds-body').innerHTML = html;
+    var cards = document.querySelectorAll('#overlay-bonds .bond-char-card');
+    for (var i = 0; i < cards.length; i++) {
+      (function (card) {
+        card.addEventListener('click', function () {
+          bondsChar = card.getAttribute('data-id');
+          renderBondsBrowse();
+        });
+      })(cards[i]);
+    }
+    bindBondListItems();
+  }
+  function bindBondListItems() {
+    var items = document.querySelectorAll('#overlay-bonds .bond-list-item');
+    for (var i = 0; i < items.length; i++) {
+      (function (it) {
+        it.addEventListener('click', function () { openBondScene(it.getAttribute('data-key')); });
+      })(items[i]);
+    }
+  }
+  function openBondScene(key) {
+    var story = (window.BOND_STORIES || {})[key];
+    if (!story) return;
+    var a = charById(story.a), b = charById(story.b);
+    var html = '<div class="bond-scene">' +
+      '<button class="btn ghost bond-back" id="bond-back">← 返回列表</button>' +
+      '<div class="bond-scene-head">' +
+        '<img src="' + (a ? a.portrait : '') + '" alt=""><img src="' + (b ? b.portrait : '') + '" alt="">' +
+        '<div><b>' + (a ? a.name : story.a) + ' × ' + (b ? b.name : story.b) + '</b><span>' + story.title + '</span></div>' +
+      '</div>';
+    story.lines.forEach(function (ln) {
+      html += '<div class="bond-line"><span class="bond-line-name">' + ln.n + '</span><p>' + ln.t + '</p></div>';
+    });
+    html += '</div>';
+    $('bonds-title').textContent = (a ? a.name : '') + ' × ' + (b ? b.name : '');
+    $('bonds-body').innerHTML = html;
+    $('bond-back').addEventListener('click', renderBondsBrowse);
+  }
+  function renderBondsProfile() {
+    var c = state.char;
+    var view = $('profile-bonds-view');
+    if (!c || !view) return;
+    view.innerHTML = '<div class="map-title">个人剧本</div>' +
+      '<div class="map-desc">' + c.name + ' 与其他十六位觉醒者的独立剧情线，覆盖互动、对话与背景关系。点击阅读。</div>' +
+      '<div class="bond-list">' + bondListHtml(c.id) + '</div>';
+    var items = view.querySelectorAll('.bond-list-item');
+    for (var i = 0; i < items.length; i++) {
+      (function (it) {
+        it.addEventListener('click', function () {
+          bondsChar = c.id;
+          $('overlay-bonds').classList.add('show');
+          openBondScene(it.getAttribute('data-key'));
+        });
+      })(items[i]);
+    }
   }
 
   function newGamePlus() {
@@ -3671,6 +3921,10 @@
       openGallery();
     });
     $('btn-gallery-close').addEventListener('click', closeGallery);
+    var btnBonds = $('btn-bonds');
+    if (btnBonds) btnBonds.addEventListener('click', function () { playSound('click'); openBonds(); });
+    var btnBondsClose = $('btn-bonds-close');
+    if (btnBondsClose) btnBondsClose.addEventListener('click', closeBonds);
     $('btn-ngplus').addEventListener('click', newGamePlus);
     $('overlay-scare').addEventListener('click', function () {
       $('overlay-scare').classList.remove('show');
