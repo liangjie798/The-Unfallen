@@ -2,6 +2,9 @@
 storyboard.md
 解密题库答案.md
 
+# 图片压缩前的原图备份（本地保留，不入仓库）
+assets_orig_backup/
+
 # 系统文件
 .DS_Store
 Thumbs.db

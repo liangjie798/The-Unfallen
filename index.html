@@ -64,6 +64,53 @@
   }
   .content { position: relative; z-index: 2; }
 
+  /* ---------- 天气动态特效层 ---------- */
+  #weather-fx {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    overflow: hidden; display: none;
+  }
+  #weather-fx.on { display: block; }
+  #weather-fx-map {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    overflow: hidden; display: none;
+  }
+  #weather-fx-map.on { display: block; }
+  #weather-fx .fx-drop, #weather-fx-map .fx-drop {
+    position: absolute; top: -8%;
+    width: 1.6px; height: 16px;
+    background: linear-gradient(180deg, rgba(160,190,255,0), rgba(160,190,255,0.65));
+    animation: fxDrop linear infinite;
+  }
+  #weather-fx .fx-flake, #weather-fx-map .fx-flake {
+    position: absolute; top: -6%;
+    color: rgba(240,246,255,0.85);
+    animation: fxFlake linear infinite;
+  }
+  #weather-fx .fx-mist, #weather-fx-map .fx-mist {
+    position: absolute; left: -20%; width: 140%; height: 42%;
+    background: radial-gradient(closest-side, rgba(190,200,230,0.16), transparent);
+    animation: fxMist 16s ease-in-out infinite alternate;
+  }
+  @keyframes fxDrop {
+    0% { transform: translateY(-6vh) translateX(0); opacity: 0; }
+    8% { opacity: 1; }
+    100% { transform: translateY(108vh) translateX(-6vw); opacity: .85; }
+  }
+  @keyframes fxFlake {
+    0% { transform: translateY(-6vh) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: .9; }
+    100% { transform: translateY(108vh) translateX(8vw) rotate(300deg); opacity: 0; }
+  }
+  @keyframes fxMist {
+    0% { transform: translateX(-4%) translateY(20%); }
+    100% { transform: translateX(4%) translateY(48%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #weather-fx .fx-drop, #weather-fx .fx-flake, #weather-fx .fx-mist,
+    #weather-fx-map .fx-drop, #weather-fx-map .fx-flake, #weather-fx-map .fx-mist { animation-duration: 0s; }
+  }
+
   /* ---------- Title ---------- */
   #screen-title { align-items: center; justify-content: center; text-align: center; }
   #screen-title .title-inner { z-index: 2; position: relative; padding: 24px; }
@@ -161,18 +208,43 @@
 
   /* ---------- Game ---------- */
   #topbar {
-    position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
     padding: 12px 20px;
     background: linear-gradient(180deg, rgba(11,13,26,0.82), rgba(11,13,26,0.3));
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--rule);
   }
+  #topbar .player-status { display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px; border-radius: 12px; background: rgba(18,20,38,0.55); border: 1px solid var(--rule); cursor: pointer; transition: border-color .15s ease, background .15s ease; flex-shrink: 0; }
+  #topbar .player-status:hover { border-color: var(--accent); background: rgba(122,108,255,0.12); }
+  #topbar .ps-avatar { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; object-position: top; border: 1px solid rgba(122,108,255,0.3); flex-shrink: 0; }
+  #topbar .ps-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.15; }
+  #topbar .ps-name { font-weight: 800; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+  #topbar .ps-sub { color: var(--muted); font-size: 0.74rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
   #topbar .loc { font-weight: 800; font-size: 1.05rem; }
-  #topbar .stats { display: flex; gap: 18px; font-size: 0.9rem; }
+  #topbar .stats { display: flex; gap: 18px; font-size: 0.9rem; margin-left: auto; }
+  #topbar .topbar-actions { margin-left: 14px; }
   #topbar .stat b { color: var(--gold); }
+  #topbar .stat { display: inline-flex; align-items: center; gap: 5px; }
+  #topbar .stat .ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+  #topbar .stat .ico.hp { color: #ff6b6b; }
+  #topbar .stat .ico.dark { color: var(--accent2); }
+  #topbar .stat .ico.coin { color: var(--gold); }
+  #topbar .stat .ico.need { color: #7fd6b0; }
+  #topbar .stat .ico.lvl { color: var(--gold); }
+  #topbar .stat .ico.clock { color: var(--gold); }
+  #topbar .stat .ico.weather { color: var(--accent-soft); }
+  #topbar .stat .ico.comfort { color: #6ec8ff; }
+  #topbar .stat .ico.mood { color: #ffb84d; }
+  #topbar .stat .ico.health { color: var(--green); }
+  #topbar .stat.mood b { color: #ffb84d; }
+  #topbar .stat.mood.low b { color: var(--accent2-soft); }
+  #topbar .stat.health b { color: var(--green); }
+  #topbar .stat.health.sick b { color: var(--accent2-soft); }
+  #topbar .stat.comfort b { color: #6ec8ff; }
   #topbar .stat.dark b { color: var(--accent2); }
   #topbar .stat.exp { display: inline-flex; align-items: center; gap: 6px; }
   #topbar .stat.exp b { color: var(--gold); }
+  #topbar .stat.lvl b { color: var(--gold); }
   #topbar .exp-meter { width: 76px; height: 6px; background: rgba(255,255,255,0.14); border-radius: 4px; overflow: hidden; display: inline-block; }
   #topbar .exp-meter i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 4px; transition: width .3s ease; }
   #time { color: var(--gold); font-weight: 700; letter-spacing: 0.02em; }
@@ -238,8 +310,15 @@
   .loc-card .lc-note { position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 20px; font-size: 0.68rem; font-weight: 700; background: rgba(255,59,92,0.85); color: #fff; }
 
   /* ---------- 物品 / 解密 ---------- */
+  .bag-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+  .bag-item:last-child { border-bottom: none; }
   .bi-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .bi-img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; border: 1px solid var(--rule); flex-shrink: 0; background: var(--bg); }
+  .bi-left > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .bi-n { font-weight: 700; font-size: 0.92rem; }
+  .bi-c { color: var(--muted); font-size: 0.76rem; line-height: 1.4; }
+  .bi-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .bi-actions .btn { padding: 7px 12px; font-size: 0.82rem; white-space: nowrap; }
   .puzzle-grid { display: flex; gap: 12px; flex-wrap: wrap; flex-basis: 100%; }
   .puzzle-opt { width: 96px; text-align: center; cursor: pointer; border-radius: 10px; padding: 8px; border: 2px solid transparent; background: var(--panel2); transition: transform .12s ease, border-color .12s ease; }
   .puzzle-opt:hover { transform: translateY(-3px); border-color: var(--accent); }
@@ -251,6 +330,77 @@
   .puzzle-diff { flex-basis: 100%; font-size: 0.82rem; font-weight: 700; color: var(--gold); margin-bottom: 2px; }
   .puzzle-body { display: flex; flex-wrap: wrap; gap: 12px; flex-basis: 100%; }
   .puzzle-timer { flex-basis: 100%; font-size: 0.92rem; font-weight: 700; color: var(--accent2); }
+
+  /* ---------- 人机验证（CAPTCHA）· 心念印 ---------- */
+  .captcha-check-row {
+    flex-basis: 100%; display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 16px; border: 1px solid var(--rule); border-radius: 10px;
+    background: var(--panel2); cursor: pointer; user-select: none;
+    transition: border-color .15s ease, background .15s ease;
+  }
+  .captcha-check-row:hover { border-color: var(--accent); background: rgba(122,108,255,0.10); }
+  .captcha-box {
+    width: 22px; height: 22px; border-radius: 5px; border: 2px solid var(--muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; color: transparent; flex-shrink: 0;
+    transition: all .15s ease;
+  }
+  .captcha-box.checked { border-color: var(--accent2); background: rgba(255,59,92,0.16); color: var(--accent2-soft); }
+  .captcha-label { font-size: 0.95rem; letter-spacing: 0.06em; color: var(--ink); }
+  .captcha-task {
+    flex-basis: 100%; padding: 9px 14px; border-radius: 8px;
+    background: rgba(255,209,102,0.08); border-left: 3px solid var(--gold);
+    color: var(--gold-soft); font-size: 0.9rem; font-weight: 600;
+  }
+  .captcha-grid { flex-basis: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 340px; }
+  .captcha-cell {
+    position: relative; border-radius: 10px; overflow: hidden; cursor: pointer;
+    border: 2px solid transparent; background: var(--panel2);
+    transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  }
+  .captcha-cell:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .captcha-cell img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+  .captcha-cell.picked { border-color: var(--green); box-shadow: 0 0 0 2px rgba(47,214,127,0.35); }
+  .captcha-cell.picked::after {
+    content: "✓"; position: absolute; top: 4px; right: 6px;
+    color: var(--green); font-weight: 900; font-size: 1rem;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+  }
+  .captcha-btnrow { flex-basis: 100%; display: flex; gap: 10px; align-items: center; }
+  .captcha-tries { flex-basis: 100%; color: var(--muted); font-size: 0.8rem; }
+  @media (max-width: 640px) { .captcha-grid { max-width: none; } }
+
+  /* ---------- 背包（档案页内） ---------- */
+  .bag-sub { font-size: 1rem; font-weight: 800; color: var(--gold); margin: 18px 0 10px; letter-spacing: 0.03em; }
+  .bag-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .item-card {
+    position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--rule);
+    background: linear-gradient(180deg, rgba(27,30,54,0.85), rgba(19,21,40,0.85));
+    display: flex; flex-direction: column; transition: transform .15s ease, border-color .15s ease;
+  }
+  .item-card:hover { transform: translateY(-3px); border-color: rgba(122,108,255,0.5); }
+  .item-card .ic-img { width: 100%; aspect-ratio: 16/10; object-fit: cover; background: var(--panel2); }
+  .item-card .ic-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .item-card .ic-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .item-card .ic-name { font-weight: 800; font-size: 0.95rem; }
+  .item-card .ic-qty { padding: 1px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; background: rgba(122,108,255,0.18); border: 1px solid var(--accent); color: #dcd6ff; }
+  .item-card .ic-desc { color: var(--muted); font-size: 0.8rem; line-height: 1.5; min-height: 2.4em; }
+  .item-card .ic-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .item-card .ic-actions .btn { padding: 5px 10px; font-size: 0.78rem; }
+  .item-card.empty { display: flex; align-items: center; justify-content: center; padding: 20px; color: var(--muted); grid-column: 1/-1; border: 1px dashed var(--rule); background: transparent; }
+  .item-card.disabled { opacity: 0.55; }
+  /* 背包物品：按通讯录联系人样式横向排列 */
+  .bag-rowlist { display: flex; flex-direction: column; }
+  .item-row { margin-bottom: 8px; }
+  .item-row .contact-avatar { width: 48px; height: 48px; object-position: center; }
+  .item-row .ic-qty { padding: 1px 8px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; background: rgba(122,108,255,0.18); border: 1px solid var(--accent); color: #dcd6ff; }
+  .item-row .contact-act .btn { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
+  .item-row .contact-act .btn + .btn { margin-left: 6px; }
+  .item-row.empty { display: flex; align-items: center; justify-content: center; padding: 20px; color: var(--muted); border: 1px dashed var(--rule); background: transparent; }
+  #bag-gift-bar { display: none; align-items: center; gap: 10px; margin: 4px 0 14px; padding: 10px 12px; border-radius: 10px; background: rgba(255,209,102,0.10); border: 1px solid var(--gold); font-size: 0.92rem; flex-wrap: wrap; }
+  #bag-gift-bar b { color: var(--gold); }
+  #bag-gift-bar .gift-hint { color: var(--muted); font-size: 0.8rem; }
+  #bag-gift-bar .btn { margin-left: auto; padding: 5px 12px; font-size: 0.8rem; }
   .puzzle-timer.urgent { color: #ff3b5c; animation: pz-pulse 0.8s ease-in-out infinite; }
   @keyframes pz-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
   .puzzle-panel { flex-basis: 100%; width: 100%; }
@@ -295,10 +445,10 @@
   /* ---------- Overlay ---------- */
   .overlay { position: fixed; inset: 0; z-index: 10; display: none; align-items: center; justify-content: center; background: rgba(7,9,18,0.7); backdrop-filter: blur(7px); }
   .overlay.show { display: flex; }
-  /* 背包/商店需叠在角色档案页（profile-overlay）之上 */
-  #overlay-bag, #overlay-shop { z-index: 12; }
+  /* 商店需叠在角色档案页（profile-overlay）之上 */
+  #overlay-shop { z-index: 12; }
   .panel {
-    width: min(560px, 92vw); max-height: 86vh; overflow-y: auto;
+    width: min(560px, 92vw); max-height: calc(100vh - 160px); overflow-y: auto;
     background: linear-gradient(180deg, rgba(27,30,54,0.96), rgba(19,21,40,0.96));
     border: 1px solid var(--rule-strong); border-radius: 18px; padding: 26px;
     box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,0.06);
@@ -307,19 +457,8 @@
   @keyframes panel-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
   .panel h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 12px; }
   .panel h3 { font-size: 1rem; color: var(--muted); margin: 16px 0 8px; }
-  .bag-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--rule); font-size: 0.92rem; }
-  .bag-item .bi-n { font-weight: 700; }
-  .bag-item .bi-c { color: var(--muted); margin-right: 12px; }
-  .bag-item .bi-actions { display: flex; gap: 8px; }
-  .bag-item .btn { padding: 5px 12px; font-size: 0.8rem; border-radius: 8px; }
-  #bag-gift-bar { display: none; align-items: center; gap: 10px; margin: 4px 0 14px; padding: 10px 12px; border-radius: 10px; background: rgba(255,209,102,0.10); border: 1px solid var(--gold); font-size: 0.92rem; flex-wrap: wrap; }
-  #bag-gift-bar b { color: var(--gold); }
-  #bag-gift-bar .gift-hint { color: var(--muted); font-size: 0.8rem; }
-  #bag-gift-bar .btn { margin-left: auto; padding: 5px 12px; font-size: 0.8rem; }
   .shop-bar { display: flex; align-items: center; gap: 6px; margin: 6px 0 14px; padding: 10px 12px; border-radius: 10px; background: rgba(255,209,102,0.10); border: 1px solid var(--gold); font-size: 0.95rem; }
   .shop-bar b { color: var(--gold); font-size: 1.05rem; }
-  .craft-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid var(--rule); font-size: 0.9rem; }
-  .craft-item .req { color: var(--muted); font-size: 0.82rem; }
   .close-row { margin-top: 18px; text-align: right; }
 
   /* ---------- 兼职打工 ---------- */
@@ -351,13 +490,30 @@
   /* ---------- 角色档案（全屏） ---------- */
   .profile-overlay { align-items: stretch; justify-content: flex-start; padding: 0; background: rgba(7,9,16,0.95); backdrop-filter: blur(6px); }
   .profile-overlay.show { display: flex; }
-  .profile-shell { width: 100%; height: 100%; display: flex; flex-direction: column; }
-  .profile-topbar { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-bottom: 1px solid var(--rule); background: linear-gradient(180deg, rgba(22,25,46,0.95), rgba(16,18,32,0.95)); }
-  .p-avatar { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; object-position: top; border: 1px solid var(--rule); flex-shrink: 0; }
-  .p-ident { min-width: 0; }
-  .p-name { font-weight: 800; font-size: 1.12rem; }
-  .p-sub { color: var(--muted); font-size: 0.82rem; }
+  .profile-shell { width: 100%; height: 100%; display: flex; flex-direction: column; position: relative; }
+  .profile-topbar { display: flex; align-items: center; gap: 16px; padding: 14px 22px 14px 18px; border-bottom: 1px solid var(--rule); background: linear-gradient(180deg, rgba(22,25,46,0.95), rgba(16,18,32,0.95)); }
+  .p-avatar { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; object-position: top; border: 2px solid rgba(122,108,255,0.4); flex-shrink: 0; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  .p-ident { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .p-name { font-weight: 800; font-size: 1.35rem; line-height: 1.2; }
+  .p-sub { color: var(--muted); font-size: 0.86rem; }
+  .p-stats { display: flex; align-items: center; gap: 14px; row-gap: 6px; margin-left: 8px; padding-left: 18px; border-left: 1px solid var(--rule); flex-shrink: 0; flex-wrap: wrap; max-width: 52%; }
+  .p-stats .pst { color: var(--muted); font-size: 0.84rem; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+  .p-stats .pst .ico { width: 14px; height: 14px; flex-shrink: 0; display: inline-block; }
+  .p-stats .pst .ico.hp { color: #ff6b6b; }
+  .p-stats .pst .ico.dark { color: var(--accent2); }
+  .p-stats .pst .ico.need { color: #7fd6b0; }
+  .p-stats .pst .ico.coin { color: var(--gold); }
+  .p-stats .pst .ico.weather { color: #9fc3ff; }
+  .p-stats .pst .ico.comfort { color: #6fd3d0; }
+  .p-stats .pst .ico.mood { color: #f7a8c4; }
+  .p-stats .pst .ico.health { color: #8fe388; }
+  .p-stats .pst .ico.health.sick { color: var(--accent2); }
+  .p-stats .pst .ico.health.sick ~ b { color: var(--accent2); }
+  .p-stats .pst b { color: var(--gold); font-weight: 700; }
+  .p-stats .pst.dark b { color: var(--accent2); }
   .profile-tabs { display: flex; gap: 8px; margin-left: auto; }
+  .profile-close-x { position: absolute; top: 10px; right: 14px; z-index: 5; width: 32px; height: 32px; border-radius: 50%; background: rgba(18,20,38,0.85); border: 1px solid var(--rule); color: var(--muted); font-size: 1.3rem; line-height: 1; cursor: pointer; transition: color .15s ease, border-color .15s ease, background .15s ease; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .profile-close-x:hover { color: var(--ink); border-color: var(--accent); background: rgba(122,108,255,0.18); }
   .ptab { display: flex; align-items: center; gap: 8px; padding: 9px 15px; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.9rem; border: 1px solid transparent; transition: color .12s ease, background .12s ease, border-color .12s ease; }
   .ptab svg { width: 18px; height: 18px; flex-shrink: 0; }
   .ptab:hover { color: var(--ink); background: var(--panel2); }
@@ -474,41 +630,26 @@
   .bonds-panel { width: min(760px, 94vw); }
   .bonds-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
   .bonds-head h2 { font-size: 1.3rem; font-weight: 800; margin-bottom: 0; }
-  .bonds-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 16px; }
-  .bond-char-card {
-    border-radius: 10px; overflow: hidden; cursor: pointer; border: 2px solid transparent;
-    background: var(--panel2); text-align: center; padding-bottom: 4px;
-    transition: transform .15s ease, border-color .15s ease;
-  }
-  .bond-char-card:hover { transform: translateY(-3px); border-color: rgba(122,108,255,0.5); }
-  .bond-char-card.sel { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(122,108,255,0.3); }
-  .bond-char-card img { width: 100%; aspect-ratio: 3/4; object-fit: cover; object-position: top; display: block; }
-  .bond-char-card span { font-size: 0.72rem; font-weight: 700; display: block; padding: 3px 2px 2px; }
-  .bond-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
-  .bond-list-head { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.04em; color: var(--accent); margin: 2px 0 4px; }
-  .bond-list-item {
-    display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px;
-    background: var(--panel); border: 1px solid var(--rule); cursor: pointer;
-    transition: border-color .15s ease, background .15s ease;
-  }
-  .bond-list-item:hover { border-color: var(--rule-strong); background: rgba(122,108,255,0.08); }
-  .bond-list-item img { width: 38px; height: 38px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--rule); flex-shrink: 0; }
-  .bond-list-item .bli-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .bond-list-item .bli-info b { font-weight: 800; font-size: 0.9rem; }
-  .bond-list-item .bli-info b em.met { font-style: normal; font-weight: 700; font-size: 0.68rem; color: var(--gold); margin-left: 6px; padding: 1px 6px; border: 1px solid var(--gold); border-radius: 20px; }
-  .bond-list-item .bli-info span { color: var(--muted); font-size: 0.76rem; }
-  .bond-list-item > em { color: var(--muted); font-style: normal; font-size: 0.8rem; flex-shrink: 0; }
-  .bond-scene { display: flex; flex-direction: column; gap: 10px; }
-  .bond-back { align-self: flex-start; padding: 7px 14px; font-size: 0.82rem; }
-  .bond-scene-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--rule); }
-  .bond-scene-head img { width: 56px; height: 56px; object-fit: cover; object-position: top; border-radius: 10px; border: 1px solid var(--rule); }
-  .bond-scene-head img + img { margin-left: -6px; }
-  .bond-scene-head > div { min-width: 0; }
-  .bond-scene-head b { font-size: 1rem; display: block; }
-  .bond-scene-head span { color: var(--gold); font-size: 0.8rem; }
-  .bond-line { padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--rule); }
-  .bond-line .bond-line-name { display: inline-block; font-weight: 800; color: var(--accent-soft); font-size: 0.85rem; margin-bottom: 4px; }
-  .bond-line p { color: #d5d8e8; line-height: 1.65; font-size: 0.92rem; }
+
+  /* ---------- 饥饿/口渴 ---------- */
+  #topbar .stat.need b { color: #7fd6b0; }
+
+  /* ---------- 聊天剧情 ---------- */
+  #overlay-chat { z-index: 16; }
+  #overlay-teaching { z-index: 11; }
+  #overlay-campus { z-index: 11; }
+  #overlay-mall { z-index: 11; }
+  .mall-job-card { border: 1px dashed var(--gold); }
+  .mall-job-card .oc-name { color: var(--gold-soft); }
+  .chat-panel { width: min(520px, 92vw); }
+  .chat-head { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--rule); margin-bottom: 14px; }
+  .chat-head img { width: 54px; height: 54px; object-fit: cover; object-position: top; border-radius: 10px; border: 1px solid var(--rule); }
+  .chat-head b { font-size: 1rem; display: block; }
+  .chat-head span { color: var(--muted); font-size: 0.78rem; }
+  .chat-bubble { padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--rule); min-height: 64px; line-height: 1.7; color: #d5d8e8; font-size: 0.95rem; }
+  .chat-bubble .cb-who { display: block; font-weight: 800; color: var(--accent-soft); font-size: 0.8rem; margin-bottom: 4px; }
+  .chat-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+
 
 
   /* ---------- 纸人突脸（惊悚） ---------- */
@@ -551,7 +692,7 @@
   @keyframes scare-tip-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
   .toast {
-    position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 12;
+    position: fixed; top: 88px; left: 50%; transform: translateX(-50%); z-index: 21;
     background: linear-gradient(180deg, rgba(27,30,54,0.96), rgba(19,21,40,0.96));
     border: 1px solid var(--accent); color: var(--ink);
     padding: 11px 20px; border-radius: 12px; font-size: 0.9rem; display: none;
@@ -625,6 +766,7 @@
     .profile-tabs { order: 3; width: 100%; margin-left: 0; }
     .ptab { flex: 1; justify-content: center; }
     .p-close { margin-left: auto; }
+    .p-stats { order: 2; width: 100%; max-width: none; margin-left: 0; padding-left: 0; border-left: none; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
     .profile-body { padding: 18px 14px 32px; }
     .status-header { flex-direction: column; gap: 12px; }
     .status-portrait { width: 88px; height: 118px; }
@@ -681,8 +823,7 @@
     /* 面板 */
     .panel { padding: 16px 14px; border-radius: 14px; }
     .panel h2 { font-size: 1.15rem; }
-    .bag-item { padding: 8px 10px; }
-    .craft-item { padding: 8px 10px; }
+    .bag-grid { grid-template-columns: repeat(2, 1fr); }
     /* 图鉴 */
     .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
     /* 个人剧本 */
@@ -692,8 +833,10 @@
     .status-kv { gap: 6px 12px; padding: 10px 12px; font-size: 0.82rem; }
   }
   @media (max-width: 480px) {
-    .bonds-grid { grid-template-columns: repeat(3, 1fr); }
-    .bonds-panel { padding: 14px 10px; }
+    #topbar .player-status { padding: 3px 8px 3px 3px; }
+    #topbar .ps-avatar { width: 36px; height: 36px; }
+    #topbar .ps-name { font-size: 0.86rem; max-width: 100px; }
+    #topbar .ps-sub { font-size: 0.68rem; max-width: 100px; }
   }
 </style>
 </head>
@@ -707,11 +850,10 @@
       <div class="kicker">SURVIVOR TRIAL · 幸存者试炼</div>
       <h1 class="game-title">未堕者</h1>
       <div class="title-en">THE UNFALLEN</div>
-      <p class="sub">西安外事学院 · 十七名觉醒者的厮杀，只有一个好结局。选一个人，活到最后——但「活到最后」不一定等于「赢」。</p>
+      <p class="sub">雁回学院 · 十七名觉醒者的厮杀，只有一个好结局。选一个人，活到最后——但「活到最后」不一定等于「赢」。</p>
       <button class="btn primary" id="btn-continue" style="display:none">继续游戏</button>
       <button class="btn primary" id="btn-start">开始游戏</button>
       <button class="btn ghost" id="btn-gallery">结局图鉴</button>
-      <button class="btn ghost" id="btn-bonds">羁绊剧本</button>
     </div>
   </section>
 
@@ -729,15 +871,30 @@
   <section id="screen-game" class="screen">
     <img id="game-bg" class="fullbg" src="" alt="">
     <div class="scrim"></div>
+    <div id="weather-fx" aria-hidden="true"></div>
     <div id="topbar">
+      <div class="player-status" id="player-status">
+        <img class="ps-avatar" id="ps-avatar" src="" alt="">
+        <div class="ps-info">
+          <div class="ps-name" id="ps-name">角色</div>
+          <div class="ps-sub" id="ps-sub">Lv.1</div>
+        </div>
+      </div>
       <div class="loc" id="loc-label">校门</div>
       <div class="stats">
-        <span class="stat" id="time">第 1 天 · 清晨</span>
-        <span class="stat lvl">Lv <b id="lvl">1</b></span>
-        <span class="stat exp"><span class="exp-meter"><i id="expmeter"></i></span><b id="exp">0 / 80</b></span>
-        <span class="stat">HP <b id="hp">100</b>/<b id="hpmax">100</b></span>
-        <span class="stat dark">黑化 <b id="dark">0</b></span>
-        <span class="stat">金币 <b id="coins">60</b></span>
+        <span class="stat" id="time"><svg class="ico clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="time-text">第 1 天 · 清晨</span></span>
+        <span class="stat lvl"><svg class="ico lvl" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.6 5.7 6.2.6-4.7 4.2 1.4 6.1L12 15.4 6.5 18.6l1.4-6.1L3.2 8.3l6.2-.6L12 2z"/></svg>Lv <b id="lvl">1</b></span>
+        <span class="stat exp"><svg class="ico lvl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg><span class="exp-meter"><i id="expmeter"></i></span><b id="exp">0 / 80</b></span>
+        <span class="stat"><svg class="ico hp" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-9.3-9.1C1 8.5 3 5 6.4 5c1.9 0 3.4 1 4.6 2.4C12.2 6 13.7 5 15.6 5 19 5 21 8.5 21.3 11.9 19 16.5 12 21 12 21z"/></svg>HP <b id="hp">100</b>/<b id="hpmax">100</b></span>
+        <span class="stat dark"><svg class="ico dark" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2c1 4 0 6-1 7-1 1-2 1.5-2 3 0 2 1.5 3.5 3.5 3.5 1.5 0 2.7-.7 3.4-1.8.2 1.2 1 2.2 2.1 2.6V22h2v-5.7c1.1-.4 1.9-1.4 2.1-2.6.7 1.1 1.9 1.8 3.4 1.8 2 0 3.5-1.5 3.5-3.5 0-1.5-1-2-2-3-1-1-2-3-1-7-2 1-3.5 3-4 5-1-1-2.5-1-4 0-.5-2-2-4-4-5z"/></svg>黑化 <b id="dark">0</b></span>
+        <span class="stat"><svg class="ico coin" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 9.5v5M10.5 11h3M10.5 13h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>金币 <b id="coins">60</b></span>
+        <span class="stat need"><svg class="ico need" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2c-1.7 0-3 1.3-3 3v6c0 1.3.8 2.4 2 2.8V22h2v-8.2c1.2-.4 2-1.5 2-2.8V5c0-1.7-1.3-3-3-3zm10 0c-1.7 0-3 2.7-3 6s1.3 6 3 6c.3 0 .6 0 1-.1V22h2V2.1c-.4-.1-.7-.1-1-.1z"/></svg>饥饿 <b id="hunger">100</b></span>
+        <span class="stat need"><svg class="ico need" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-3.5 4-6 7-6 11 0 3.3 2.7 6 6 6s6-2.7 6-6c0-4-2.5-7-6-11zm0 3.2c2.5 3 4.5 5.5 4.5 7.8 0 2.5-2 4.5-4.5 4.5s-4.5-2-4.5-4.5c0-2.3 2-4.8 4.5-7.8z"/></svg>口渴 <b id="thirst">100</b></span>
+        <span class="stat need"><svg class="ico need" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>体力 <b id="stamina">100</b></span>
+        <span class="stat weather" id="stat-weather"><svg class="ico weather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.2"/><path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M4 4l1 1M11 11l1 1M4 12l1-1M11 5l1-1"/><path d="M18.5 20a3.5 3.5 0 0 0 0-7 4.8 4.8 0 0 0-9.3 1.2 3 3 0 0 0 .3 5.8z"/></svg><span id="weather-text">☀ 晴</span></span>
+        <span class="stat comfort"><svg class="ico comfort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg>舒适 <b id="comfort">80</b></span>
+        <span class="stat mood" id="stat-mood"><svg class="ico mood" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 10h.01M15.5 10h.01M8.5 15a4.5 4.5 0 0 0 7 0"/></svg>心情 <b id="mood">80 平静</b></span>
+        <span class="stat health" id="stat-health"><svg class="ico health" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3.4v5.1c0 4.6-3.2 7.9-7.5 9.5-4.3-1.6-7.5-4.9-7.5-9.5V6.4z"/><path d="M12 9v6M9 12h6"/></svg>健康 <b id="health">100</b></span>
       </div>
       <div class="topbar-actions">
         <button class="btn ghost" id="btn-bag">背包 / 合成</button>
@@ -767,7 +924,7 @@
       <div class="battle-row">
         <div class="battle-side enemy">
           <img id="enemy-img" src="assets/portraits/baoshixu.jpg" alt="">
-          <div class="b-name" id="enemy-name">鲍施序</div>
+          <div class="b-name" id="enemy-name">鲍诗序</div>
           <div class="hpbar"><div class="hpfill" id="enemy-hpfill" style="width:100%"></div></div>
           <div class="b-hp" id="enemy-hp"></div>
         </div>
@@ -784,24 +941,12 @@
     </div>
   </section>
 
-  <!-- 背包/合成 -->
-  <div id="overlay-bag" class="overlay">
-    <div class="panel">
-      <h2 id="bag-title">背包与合成</h2>
-      <div id="bag-gift-bar"></div>
-      <div id="bag-items"></div>
-      <div id="craft-section">
-        <h3>合成配方</h3>
-        <div id="craft-list"></div>
-      </div>
-      <div class="close-row"><button class="btn ghost" id="btn-bag-close">关闭</button></div>
-    </div>
-  </div>
+  <!-- 背包/合成 已整合到角色档案页面（#profile-bag-view） -->
 
   <!-- 超市商店 -->
   <div id="overlay-shop" class="overlay">
     <div class="panel">
-      <h2>超市 · 补给站</h2>
+      <h2 id="shop-title">超市 · 补给站</h2>
       <div class="shop-bar">持有金币：<b id="shop-coins">60</b></div>
       <div id="shop-items"></div>
       <div class="job-section">
@@ -815,11 +960,25 @@
   <!-- 角色档案（全屏） -->
   <div id="overlay-status" class="overlay profile-overlay">
     <div class="profile-shell">
+      <div id="weather-fx-map" aria-hidden="true"></div>
+      <button class="profile-close-x" id="btn-profile-close" title="返回游戏">×</button>
       <div class="profile-topbar">
         <img class="p-avatar" id="p-avatar" src="" alt="">
         <div class="p-ident">
           <div class="p-name" id="p-name">角色</div>
           <div class="p-sub" id="p-sub">Lv.1</div>
+        </div>
+        <div class="p-stats">
+          <span class="pst"><svg class="ico hp" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-9.3-9.1C1 8.5 3 5 6.4 5c1.9 0 3.4 1 4.6 2.4C12.2 6 13.7 5 15.6 5 19 5 21 8.5 21.3 11.9 19 16.5 12 21 12 21z"/></svg>HP <b id="pstat-hp">0</b>/<b id="pstat-hpmax">0</b></span>
+          <span class="pst dark"><svg class="ico dark" viewBox="0 0 24 24" fill="currentColor"><path d="M5 2c1 4 0 6-1 7-1 1-2 1.5-2 3 0 2 1.5 3.5 3.5 3.5 1.5 0 2.7-.7 3.4-1.8.2 1.2 1 2.2 2.1 2.6V22h2v-5.7c1.1-.4 1.9-1.4 2.1-2.6.7 1.1 1.9 1.8 3.4 1.8 2 0 3.5-1.5 3.5-3.5 0-1.5-1-2-2-3-1-1-2-3-1-7-2 1-3.5 3-4 5-1-1-2.5-1-4 0-.5-2-2-4-4-5z"/></svg>黑化 <b id="pstat-dark">0</b></span>
+          <span class="pst"><svg class="ico need" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2c-1.7 0-3 1.3-3 3v6c0 1.3.8 2.4 2 2.8V22h2v-8.2c1.2-.4 2-1.5 2-2.8V5c0-1.7-1.3-3-3-3zm10 0c-1.7 0-3 2.7-3 6s1.3 6 3 6c.3 0 .6 0 1-.1V22h2V2.1c-.4-.1-.7-.1-1-.1z"/></svg>饥饿 <b id="pstat-hunger">0</b></span>
+          <span class="pst"><svg class="ico need" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-3.5 4-6 7-6 11 0 3.3 2.7 6 6 6s6-2.7 6-6c0-4-2.5-7-6-11zm0 3.2c2.5 3 4.5 5.5 4.5 7.8 0 2.5-2 4.5-4.5 4.5s-4.5-2-4.5-4.5c0-2.3 2-4.8 4.5-7.8z"/></svg>口渴 <b id="pstat-thirst">0</b></span>
+          <span class="pst"><svg class="ico need" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>体力 <b id="pstat-stamina">0</b></span>
+          <span class="pst"><svg class="ico coin" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 9.5v5M10.5 11h3M10.5 13h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>金币 <b id="pstat-coins">0</b></span>
+          <span class="pst"><svg class="ico weather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3.2"/><path d="M8 2v1.5M8 12.5V14M2 8h1.5M12.5 8H14M4 4l1 1M11 11l1 1M4 12l1-1M11 5l1-1"/><path d="M18.5 20a3.5 3.5 0 0 0 0-7 4.8 4.8 0 0 0-9.3 1.2 3 3 0 0 0 .3 5.8z"/></svg><span id="pstat-weather">☀ 晴</span></span>
+          <span class="pst"><svg class="ico comfort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V4a2 2 0 1 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg>舒适 <b id="pstat-comfort">80</b></span>
+          <span class="pst"><svg class="ico mood" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 10h.01M15.5 10h.01M8.5 15a4.5 4.5 0 0 0 7 0"/></svg>心情 <b id="pstat-mood">80 平静</b></span>
+          <span class="pst"><svg class="ico health" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3.4v5.1c0 4.6-3.2 7.9-7.5 9.5-4.3-1.6-7.5-4.9-7.5-9.5V6.4z"/><path d="M12 9v6M9 12h6"/></svg>健康 <b id="pstat-health">100</b></span>
         </div>
         <div class="profile-tabs">
           <button class="ptab active" data-view="profile">
@@ -834,17 +993,12 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.9v2.2a1.8 1.8 0 0 1-2 1.8A19.8 19.8 0 0 1 10.5 17 19.6 19.6 0 0 1 5 11.5 19.8 19.8 0 0 1 2.1 3 1.8 1.8 0 0 1 3.9 1h2.2a1.8 1.8 0 0 1 1.8 1.5c.1.9.4 1.9.7 2.7a1.8 1.8 0 0 1-.4 1.9L7 8.3a16 16 0 0 0 6.2 6.2l1.2-1.2a1.8 1.8 0 0 1 1.9-.4c.8.3 1.8.6 2.7.7a1.8 1.8 0 0 1 1.5 1.8z"></path></svg>
             <span>通讯录</span>
           </button>
-          <button class="ptab" data-view="bonds">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-            <span>剧本</span>
-          </button>
-          <button class="ptab p-action" id="btn-bag-profile" title="背包 / 合成">
+          <button class="ptab p-action" id="btn-bag-profile" data-view="bag" title="背包 / 合成">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
             <span>背包</span>
           </button>
         </div>
         <button class="btn ghost p-close" id="btn-save-quit" title="保存进度并回到标题">保存并退出</button>
-        <button class="btn ghost p-close" id="btn-profile-close">返回游戏</button>
       </div>
       <div class="profile-body">
         <div class="profile-view active" id="profile-view"></div>
@@ -860,7 +1014,16 @@
           <div id="map-list" class="map-list"></div>
         </div>
         <div class="profile-view" id="profile-contacts-view"></div>
-        <div class="profile-view" id="profile-bonds-view"></div>
+        <div class="profile-view" id="profile-bag-view">
+          <div class="map-title">背包与合成</div>
+          <div class="map-desc">可使用药品、食物与饮品恢复状态，或将材料合成为强力道具。赠礼功能在对话中触发。</div>
+          <div id="bag-gift-bar"></div>
+          <h3 class="bag-sub">物品</h3>
+          <div id="bag-items" class="bag-rowlist"></div>
+          <h3 class="bag-sub">合成配方</h3>
+          <div id="craft-list" class="map-list bag-grid"></div>
+          <div class="close-row" style="text-align:center;margin-top:18px"><button class="btn ghost" id="btn-bag-close">关闭背包（返回游戏）</button></div>
+        </div>
       </div>
     </div>
   </div>
@@ -871,9 +1034,51 @@
   <div id="overlay-outside" class="overlay">
     <div class="panel outside-panel">
       <h2 id="outside-title">校外</h2>
-      <p class="hint">校门已开，可前往以下地点。赛格、钟楼、鼓楼暗藏诡异，慎入。</p>
+      <p class="hint">校门已开，可前往以下地点。晶磊、暮钟楼、沉鼓楼暗藏诡异，慎入。</p>
       <div id="outside-list" class="outside-list"></div>
       <div class="close-row"><button class="btn ghost" id="btn-outside-back">回到校园地图</button></div>
+    </div>
+  </div>
+
+  <!-- 校内菜单 -->
+  <div id="overlay-campus" class="overlay">
+    <div class="panel outside-panel">
+      <h2 id="campus-title">校内</h2>
+      <p class="hint">校园之内，处处藏着物资与线索。</p>
+      <div id="campus-list" class="outside-list"></div>
+      <div class="close-row"><button class="btn ghost" id="btn-campus-back">回到校园地图</button></div>
+    </div>
+  </div>
+
+  <!-- 教学楼菜单 -->
+  <div id="overlay-teaching" class="overlay">
+    <div class="panel outside-panel">
+      <h2 id="teaching-title">教学楼</h2>
+      <p class="hint">教学楼里藏着教室与办公室，偶尔也会在走廊碰到其他同学。</p>
+      <div id="teaching-list" class="outside-list"></div>
+      <div class="close-row"><button class="btn ghost" id="btn-teaching-back">回到校内</button></div>
+    </div>
+  </div>
+
+  <!-- 镜格商城菜单 -->
+  <div id="overlay-mall" class="overlay">
+    <div class="panel outside-panel">
+      <h2 id="mall-title">镜格商城</h2>
+      <p class="hint" id="mall-weather">当前天气：</p>
+      <div id="mall-list" class="outside-list"></div>
+      <div class="close-row"><button class="btn ghost" id="btn-mall-back">回到校外</button></div>
+    </div>
+  </div>
+
+  <!-- 聊天剧情 -->
+  <div id="overlay-chat" class="overlay">
+    <div class="panel chat-panel">
+      <div class="chat-head">
+        <img id="chat-avatar" src="" alt="">
+        <div><b id="chat-name"></b><span id="chat-role"></span></div>
+      </div>
+      <div class="chat-bubble" id="chat-bubble"></div>
+      <div class="chat-actions" id="chat-actions"></div>
     </div>
   </div>
 
@@ -904,17 +1109,6 @@
     </div>
   </div>
 
-  <!-- 个人剧本 · 羁绊图鉴 -->
-  <div id="overlay-bonds" class="overlay">
-    <div class="panel bonds-panel">
-      <div class="bonds-head">
-        <h2 id="bonds-title">个人剧本 · 羁绊图鉴</h2>
-        <button class="btn ghost" id="btn-bonds-close">关闭</button>
-      </div>
-      <div id="bonds-body"></div>
-    </div>
-  </div>
-
   <!-- 纸人突脸（惊悚） -->
   <div id="overlay-scare" class="overlay">
     <img class="scare-img" id="scare-img" src="" alt="">
@@ -940,7 +1134,6 @@
   <script src="stories_part2.js"></script>
   <script src="stories_part3.js"></script>
   <script src="stories_part4.js"></script>
-  <script src="stories_bonds.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
