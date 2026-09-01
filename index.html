@@ -1182,7 +1182,7 @@
       var p = Math.floor(t * 100);
       bar.style.width = p + '%';
       pct.textContent = p + '%';
-      cnt.textContent = done + ' / ' + total;
+      cnt.textContent = Math.min(done, total) + ' / ' + total;
       el.setAttribute('aria-valuenow', String(p));
       glow.style.opacity = (0.08 + t * 0.92).toFixed(3);
       svg.style.filter = 'brightness(' + (0.5 + t * 0.55).toFixed(3) + ') saturate(' + (0.72 + t * 0.28).toFixed(2) + ')';
