@@ -1170,7 +1170,7 @@
     if (!winLoaded) window.addEventListener('load', function () { winLoaded = true; finishCheck(); });
 
     function update() {
-      var t = total ? done / total : 1;
+      var t = total ? Math.min(1, done / total) : 1;
       var p = Math.floor(t * 100);
       bar.style.width = p + '%';
       pct.textContent = p + '%';
@@ -1201,7 +1201,14 @@
     update();
     list.forEach(function (src) {
       var img = new Image();
-      img.onload = img.onerror = function () { done++; update(); finishCheck(); };
+      var counted = false;
+      img.onload = img.onerror = function () {
+        if (counted) return;   // 同一张图最多计一次（弱网下可能连发 load+error 两个事件）
+        counted = true;
+        done++;
+        update();
+        finishCheck();
+      };
       img.src = src;
     });
     if (!total) finishCheck();
