@@ -111,6 +111,194 @@
     #weather-fx-map .fx-drop, #weather-fx-map .fx-flake, #weather-fx-map .fx-mist { animation-duration: 0s; }
   }
 
+  /* ---------- Loading ---------- */
+  #screen-loading {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(122,108,255,0.14), transparent 60%),
+      radial-gradient(1000px 600px at 90% 0%, rgba(255,59,92,0.10), transparent 55%),
+      var(--bg-deep);
+    transition: opacity .7s ease;
+  }
+  #screen-loading.done { opacity: 0; pointer-events: none; }
+  #screen-loading.gone { display: none; }
+  #screen-loading .load-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; transform: scale(1.1);
+    filter: blur(10px) brightness(0.4) saturate(0.9);
+  }
+  #screen-loading .load-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(9,10,20,0.5) 0%, rgba(9,10,20,0.28) 45%, rgba(9,10,20,0.78) 100%);
+  }
+  #screen-loading .load-fog {
+    position: absolute; left: -20%; width: 140%; height: 46%;
+    background: radial-gradient(closest-side, rgba(150,160,200,0.13), transparent);
+    filter: blur(28px); pointer-events: none;
+  }
+  #screen-loading .fog-1 { top: 50%; animation: loadFogA 22s ease-in-out infinite alternate; }
+  #screen-loading .fog-2 { top: 62%; height: 34%; animation: loadFogB 28s ease-in-out infinite alternate; }
+  @keyframes loadFogA { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+  @keyframes loadFogB { from { transform: translateX(5%); } to { transform: translateX(-5%); } }
+  #screen-loading #load-dust { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  #screen-loading #load-dust i {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,214,160,0.55);
+    box-shadow: 0 0 6px rgba(255,190,110,0.55);
+    opacity: 0;
+    animation: loadDust linear infinite;
+  }
+  @keyframes loadDust {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    12% { opacity: .65; }
+    85% { opacity: .3; }
+    100% { transform: translateY(-16vh) translateX(3vw); opacity: 0; }
+  }
+  #screen-loading .load-veil {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at center, transparent 32%, rgba(170,15,40,0.5) 100%);
+  }
+  #screen-loading .load-core {
+    position: relative; z-index: 4;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 24px; max-width: 100%;
+  }
+  #screen-loading .load-lantern {
+    position: relative; width: 112px; margin-bottom: 4px;
+    transform-origin: 50% 0;
+    animation: lanternSway 4.6s ease-in-out infinite alternate;
+  }
+  #screen-loading .load-lantern svg { display: block; width: 100%; height: auto; }
+  #screen-loading .lantern-glow {
+    position: absolute; left: 50%; top: 45%;
+    width: 140px; height: 140px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255,210,140,0.95) 0%, rgba(255,160,70,0.5) 34%, rgba(255,120,40,0.16) 58%, transparent 72%);
+    filter: blur(10px); mix-blend-mode: screen;
+    opacity: 0.08; pointer-events: none;
+  }
+  #screen-loading .lantern-glow::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(circle, rgba(255,232,185,0.85), transparent 60%);
+    animation: glowFlicker 2.8s ease-in-out infinite;
+  }
+  @keyframes glowFlicker {
+    0%, 100% { opacity: .5; } 30% { opacity: .82; } 55% { opacity: .6; } 80% { opacity: .88; }
+  }
+  #screen-loading.lit .lantern-glow { animation: lanternBurst 1s ease forwards; }
+  @keyframes lanternBurst {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    45% { opacity: 1; transform: translate(-50%, -50%) scale(1.38); }
+    100% { opacity: .95; transform: translate(-50%, -50%) scale(1.1); }
+  }
+  @keyframes lanternSway { from { transform: rotate(-2.6deg); } to { transform: rotate(2.6deg); } }
+  #screen-loading .load-title {
+    margin-top: 10px; font-size: clamp(2.5rem, 8vw, 3.3rem); font-weight: 900;
+    letter-spacing: 0.14em; line-height: 1.05;
+  }
+  #screen-loading .load-title span {
+    display: inline-block;
+    background: linear-gradient(180deg, #ffffff 0%, #d6d9f5 52%, #9a8cff 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    animation: loadCharIn 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) both,
+               titleBreath 5s ease-in-out 1.6s infinite;
+  }
+  #screen-loading .load-title span:nth-child(1) { animation-delay: 0.15s, 1.6s; }
+  #screen-loading .load-title span:nth-child(2) { animation-delay: 0.4s, 1.6s; }
+  #screen-loading .load-title span:nth-child(3) { animation-delay: 0.65s, 1.6s; }
+  @keyframes loadCharIn {
+    from { opacity: 0; transform: translateY(20px) scale(1.08); filter: blur(8px) drop-shadow(0 0 0 rgba(122,108,255,0)); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0) drop-shadow(0 5px 24px rgba(122,108,255,0.5)); }
+  }
+  @keyframes titleBreath {
+    0%, 100% { filter: drop-shadow(0 5px 24px rgba(122,108,255,0.5)); }
+    50% { filter: drop-shadow(0 7px 34px rgba(168,148,255,0.65)); }
+  }
+  #screen-loading .load-en {
+    margin-top: 12px; font-size: 1rem; font-weight: 700; letter-spacing: 0.55em;
+    text-transform: uppercase; color: var(--muted); padding-left: 0.55em;
+    text-shadow: 0 0 18px rgba(122,108,255,0.4);
+  }
+  #screen-loading .load-kicker {
+    display: inline-flex; align-items: center; gap: 14px;
+    letter-spacing: 0.35em; font-size: 0.74rem; font-weight: 700; color: var(--accent-soft);
+    margin-top: 14px; text-transform: uppercase;
+  }
+  #screen-loading .load-char {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    margin-top: 24px; min-height: 62px;
+    transition: opacity .32s ease, transform .32s ease;
+  }
+  #screen-loading .load-char.swap { opacity: 0; transform: translateX(10px); }
+  #screen-loading .load-char-ava {
+    flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden;
+    border: 1px solid rgba(255,210,150,0.45);
+    box-shadow: 0 0 16px rgba(255,170,90,0.28);
+    background: #241a12;
+  }
+  #screen-loading .load-char-ava img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #screen-loading .load-char-name { font-size: 0.92rem; font-weight: 700; color: var(--gold-soft); }
+  #screen-loading .load-char-line { margin-top: 3px; font-size: 0.84rem; color: var(--muted); }
+  #screen-loading .load-bar-wrap {
+    width: min(400px, 78vw); height: 10px; margin-top: 24px;
+    border-radius: 20px; overflow: hidden;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--rule-strong);
+  }
+  #screen-loading .load-bar {
+    position: relative; width: 0%; height: 100%; overflow: hidden;
+    border-radius: 20px; background: var(--grad-gold);
+    box-shadow: 0 0 14px rgba(245,185,63,0.55);
+    transition: width .25s ease;
+  }
+  #screen-loading .load-bar::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transform: translateX(-100%);
+    animation: loadShimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes loadShimmer { 100% { transform: translateX(100%); } }
+  #screen-loading .load-meta {
+    width: min(400px, 78vw); margin-top: 12px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+    font-size: 0.8rem; color: var(--muted);
+  }
+  #screen-loading .load-meta-r { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+  #screen-loading .load-meta-r b {
+    font-size: 1.05rem; color: var(--ink);
+    font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
+  }
+  #screen-loading .load-meta-r i { font-style: normal; font-size: 0.68rem; opacity: 0.8; }
+  #screen-loading .load-tip { margin-top: 16px; font-size: 0.72rem; color: var(--muted); opacity: .7; }
+  @media (max-width: 640px) {
+    #screen-loading .load-lantern { width: 86px; }
+    #screen-loading .load-en { letter-spacing: 0.4em; font-size: 0.85rem; }
+    #screen-loading .load-kicker { letter-spacing: 0.22em; font-size: 0.64rem; }
+    #screen-loading .load-char-ava { width: 46px; height: 46px; }
+    #screen-loading .load-char-name { font-size: 0.84rem; }
+    #screen-loading .load-char-line { font-size: 0.75rem; }
+  }
+  @media (max-height: 640px) {
+    #screen-loading .load-lantern { width: 78px; }
+    #screen-loading .load-char { margin-top: 16px; }
+    #screen-loading .load-bar-wrap { margin-top: 16px; }
+    #screen-loading .load-tip { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #screen-loading { transition: none; }
+    #screen-loading .load-bar { transition: none; }
+    #screen-loading .load-bar::after,
+    #screen-loading .load-lantern,
+    #screen-loading .load-fog,
+    #screen-loading #load-dust i,
+    #screen-loading .load-title span,
+    #screen-loading .lantern-glow::after,
+    #screen-loading.lit .lantern-glow { animation: none !important; }
+    #screen-loading .load-char { transition: none; }
+  }
+
   /* ---------- Title ---------- */
   #screen-title { align-items: center; justify-content: center; text-align: center; }
   #screen-title .title-inner { z-index: 2; position: relative; padding: 24px; }
@@ -841,6 +1029,187 @@
 </style>
 </head>
 <body>
+
+  <!-- 加载界面：全部图片与脚本就绪后才放行进入标题画面 -->
+  <div id="screen-loading" role="progressbar" aria-label="游戏资源加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <img class="load-bg" src="assets/bg/night_campus.jpg" alt="">
+    <div class="load-scrim"></div>
+    <div class="load-fog fog-1" aria-hidden="true"></div>
+    <div class="load-fog fog-2" aria-hidden="true"></div>
+    <div id="load-dust" aria-hidden="true"></div>
+    <div class="load-veil" id="load-veil" aria-hidden="true"></div>
+    <div class="load-core">
+      <div class="load-lantern" aria-hidden="true">
+        <svg id="lantern-svg" viewBox="0 0 120 175" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="load-paper" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e8a35c"/>
+              <stop offset="0.5" stop-color="#d97f3e"/>
+              <stop offset="1" stop-color="#b95f2e"/>
+            </linearGradient>
+          </defs>
+          <rect x="59" y="0" width="2" height="16" fill="rgba(255,220,170,0.35)"/>
+          <circle cx="60" cy="22" r="6.5" fill="none" stroke="#9a7a52" stroke-width="3"/>
+          <rect x="42" y="29" width="36" height="8" rx="4" fill="#8a6242"/>
+          <path d="M60,36 C40,41 30,58 31,76 C32,94 42,106 60,110 C78,106 88,94 89,76 C90,58 80,41 60,36 Z"
+                fill="url(#load-paper)" stroke="rgba(255,205,150,0.4)" stroke-width="1.5"/>
+          <path d="M60,36 C60,60 60,88 60,110" fill="none" stroke="rgba(70,35,15,0.5)" stroke-width="1.2"/>
+          <path d="M49,39 C43,55 41,80 46,105" fill="none" stroke="rgba(70,35,15,0.45)" stroke-width="1.2"/>
+          <path d="M71,39 C77,55 79,80 74,105" fill="none" stroke="rgba(70,35,15,0.45)" stroke-width="1.2"/>
+          <rect x="46" y="108" width="28" height="8" rx="4" fill="#8a6242"/>
+          <line x1="60" y1="116" x2="60" y2="128" stroke="#b0453a" stroke-width="2"/>
+          <circle cx="60" cy="127" r="2.5" fill="#8a3030"/>
+          <path d="M60,128 C55,134 55,145 60,154 C65,145 65,134 60,128 Z" fill="#c24a3e"/>
+        </svg>
+        <div class="lantern-glow" id="lantern-glow"></div>
+      </div>
+      <h1 class="load-title"><span>未</span><span>堕</span><span>者</span></h1>
+      <div class="load-en">THE UNFALLEN</div>
+      <div class="load-kicker">SURVIVOR TRIAL · 幸存者试炼</div>
+      <div class="load-char" id="load-char" aria-hidden="true">
+        <div class="load-char-ava"><img id="load-char-img" alt=""></div>
+        <div class="load-char-txt">
+          <div class="load-char-name" id="load-char-name"></div>
+          <div class="load-char-line" id="load-char-line"></div>
+        </div>
+      </div>
+      <div class="load-bar-wrap"><div class="load-bar" id="load-bar"></div></div>
+      <div class="load-meta">
+        <span id="load-status">正在点亮校灯……</span>
+        <span class="load-meta-r"><b id="load-pct">0%</b><i id="load-count">0 / 0</i></span>
+      </div>
+      <div class="load-tip">加载完成后自动进入标题 · 首次进入需载入全部画面资源</div>
+    </div>
+  </div>
+  <script src="assets_manifest.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var el = document.getElementById('screen-loading');
+    var bar = document.getElementById('load-bar');
+    var pct = document.getElementById('load-pct');
+    var cnt = document.getElementById('load-count');
+    var st = document.getElementById('load-status');
+    var glow = document.getElementById('lantern-glow');
+    var svg = document.getElementById('lantern-svg');
+    var veil = document.getElementById('load-veil');
+    var list = window.ASSET_MANIFEST || [];
+    var total = list.length;
+    var done = 0;
+    var finished = false;
+    var statusTexts = [
+      '正在点亮校灯……',
+      '正在铺开雁回学院的地图……',
+      '正在唤醒十七名觉醒者……',
+      '正在整理背包与禁忌之物……',
+      '正在封印黑化之源……',
+      '即将入夜，请稍候……'
+    ];
+    var stTimer = setInterval(function () {
+      if (finished) { clearInterval(stTimer); return; }
+      st.textContent = statusTexts[Math.floor(Math.random() * statusTexts.length)];
+    }, 1800);
+
+    // 微尘微粒
+    var dustBox = document.getElementById('load-dust');
+    for (var i = 0; i < 22; i++) {
+      var d = document.createElement('i');
+      var s = 1 + Math.random() * 2.2;
+      d.style.left = (Math.random() * 100) + '%';
+      d.style.top = (12 + Math.random() * 88) + '%';
+      d.style.width = d.style.height = s + 'px';
+      d.style.animationDuration = (9 + Math.random() * 9) + 's';
+      d.style.animationDelay = (-Math.random() * 12) + 's';
+      dustBox.appendChild(d);
+    }
+
+    // 立绘轮播：十七位觉醒者（名单与 game.js 角色表保持同步）
+    var CHARS = [
+      { id: 'lihaoyu', name: '李皓屿', role: '体育部前部长 · 吟游诗人', line: '只要还能唱下去，就还没输。' },
+      { id: 'liruidan', name: '李睿丹', role: '心灵操控', line: '别怕，我在你脑海里留了一盏灯。' },
+      { id: 'qiuguozhu', name: '邱国铸', role: '学生会副主席 · 无能力', line: '没有能力的我，也想活到最后。' },
+      { id: 'liuhanting', name: '刘翰艇', role: '231 宿舍之神', line: '231 的灯，彻夜不熄。' },
+      { id: 'jiangyudong', name: '蒋御东', role: '涅槃重生', line: '死过一次的人，不会再怕黑。' },
+      { id: 'sujiawei', name: '苏珈玮', role: '富商', line: '钱到了这里，就只是纸了。' },
+      { id: 'zhengmeixin', name: '郑湄馨', role: '女强人', line: '局既然要破，就由我来破。' },
+      { id: 'wujiayi', name: '吴迦宜', role: '体育部部长 · 力大无穷', line: '力气再大，也扛不动所有人的命。' },
+      { id: 'mashuang', name: '马朔', role: '恋爱脑', line: '只要 TA 还在，我就守得住理智。' },
+      { id: 'zhouzijian', name: '周梓建', role: '体育部部长', line: '操场归我管——以前是。' },
+      { id: 'lichangxing', name: '李昶兴', role: '体育部部长', line: '再跑一圈，就能甩掉害怕。' },
+      { id: 'gaoyuhe', name: '高语荷', role: '酒量最小 · 最爱喝酒', line: '喝一口，就当壮胆了。' },
+      { id: 'zhaomanshi', name: '赵曼施', role: '预知', line: '我看见的结局里，没有你。' },
+      { id: 'liuyijing', name: '刘倚静', role: '幻象', line: '眼见的，未必为真。' },
+      { id: 'yanbaihui', name: '闫柏蕙', role: '隐身', line: '看不见我，就伤不到我。' },
+      { id: 'baoshixu', name: '鲍诗序', role: '精通枪械', line: '枪口之前，众生平等。' },
+      { id: 'liwenbo', name: '李闻博', role: '大四实习老师', line: '身为老师，我最后一个走。' }
+    ];
+    var charBox = document.getElementById('load-char');
+    var charImg = document.getElementById('load-char-img');
+    var charName = document.getElementById('load-char-name');
+    var charLine = document.getElementById('load-char-line');
+    var ci = 0;
+    var charTimer = null;
+    function showChar(k) {
+      charImg.src = 'assets/portraits/' + CHARS[k].id + '.jpg';
+      charName.textContent = CHARS[k].name + ' · ' + CHARS[k].role;
+      charLine.textContent = '「' + CHARS[k].line + '」';
+    }
+    setTimeout(function () {
+      showChar(0);
+      charTimer = setInterval(function () {
+        charBox.classList.add('swap');
+        setTimeout(function () {
+          ci = (ci + 1) % CHARS.length;
+          showChar(ci);
+          charBox.classList.remove('swap');
+        }, 320);
+      }, 2800);
+    }, 500);
+
+    var winLoaded = document.readyState === 'complete';
+    if (!winLoaded) window.addEventListener('load', function () { winLoaded = true; finishCheck(); });
+
+    function update() {
+      var t = total ? done / total : 1;
+      var p = Math.floor(t * 100);
+      bar.style.width = p + '%';
+      pct.textContent = p + '%';
+      cnt.textContent = done + ' / ' + total;
+      el.setAttribute('aria-valuenow', String(p));
+      glow.style.opacity = (0.08 + t * 0.92).toFixed(3);
+      svg.style.filter = 'brightness(' + (0.5 + t * 0.55).toFixed(3) + ') saturate(' + (0.72 + t * 0.28).toFixed(2) + ')';
+      veil.style.opacity = t > 0.65 ? (((t - 0.65) / 0.35) * 0.45).toFixed(3) : '0';
+    }
+
+    function finishCheck() {
+      if (finished || !winLoaded || done < total) return;
+      finished = true;
+      clearInterval(stTimer);
+      if (charTimer) clearInterval(charTimer);
+      st.textContent = '灯火已燃 · 加载完成';
+      bar.style.width = '100%';
+      pct.textContent = '100%';
+      glow.style.opacity = '1';
+      svg.style.filter = 'brightness(1.1) saturate(1.05)';
+      el.classList.add('lit');
+      setTimeout(function () {
+        el.classList.add('done');
+        setTimeout(function () { el.classList.add('gone'); }, 750);
+      }, 650);
+    }
+
+    update();
+    list.forEach(function (src) {
+      var img = new Image();
+      img.onload = img.onerror = function () { done++; update(); finishCheck(); };
+      img.src = src;
+    });
+    if (!total) finishCheck();
+
+    // 兜底：个别资源长时间无响应时不再卡死加载界面
+    setTimeout(function () { if (!finished) { done = total; finishCheck(); } }, 30000);
+  })();
+  </script>
 
   <!-- 标题 -->
   <section id="screen-title" class="screen active">
