@@ -1150,9 +1150,18 @@
     var ci = 0;
     var charTimer = null;
     function showChar(k) {
-      charImg.src = 'assets/portraits/' + CHARS[k].id + '.jpg';
       charName.textContent = CHARS[k].name + ' · ' + CHARS[k].role;
       charLine.textContent = '「' + CHARS[k].line + '」';
+      // 头像下载完成前保持淡出状态，避免慢网下「文字已换人、头像还是上一位」的错位
+      var wanted = k;
+      function reveal() {
+        if (wanted !== ci) return; // 迟到的旧图，忽略
+        charImg.onload = charImg.onerror = null;
+        charBox.classList.remove('swap');
+      }
+      charImg.onload = charImg.onerror = reveal;
+      charImg.src = 'assets/portraits/' + CHARS[k].id + '.jpg';
+      if (charImg.complete && charImg.naturalWidth) reveal(); // 已在缓存
     }
     setTimeout(function () {
       showChar(0);
@@ -1161,7 +1170,6 @@
         setTimeout(function () {
           ci = (ci + 1) % CHARS.length;
           showChar(ci);
-          charBox.classList.remove('swap');
         }, 320);
       }, 2800);
     }, 500);
